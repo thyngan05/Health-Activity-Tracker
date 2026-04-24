@@ -2,22 +2,20 @@ import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, SafeAreaView } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import SplashImg from '../assets/images/splash-icon.png';
-import { LinearGradient } from 'expo-linear-gradient';
+import GradientBackground from '../components/GradientBackground'; // <-- Gọi Component áo khoác loang màu
+import Styles from '../styles/Styles'; // <-- Import file style chung của thầy
 
 const Splash = () => {
     const navigation = useNavigation();
 
     return (
-        <LinearGradient
-            colors={['#4facfe', '#ffffff']}
-            style={{ flex: 1 }}
-        >
+        <GradientBackground>
             <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }}>
                 <View style={styles.content}>
 
                     {/* Chữ đầu của trang */}
                     <View style={styles.header}>
-                        <Text style={styles.brandName}>
+                        <Text style={Styles.brandName}>
                             HEALTH<Text style={{ color: '#1A1A1A' }}>TRACK</Text>
                         </Text>
                         <View style={styles.headerLine} />
@@ -47,16 +45,16 @@ const Splash = () => {
                     <View style={styles.footer}>
                         {/* Khi bấm vào thì dẫn đến trang Login */}
                         <TouchableOpacity
-                            style={styles.button}
+                            style={Styles.button}
                             onPress={() => navigation.navigate('Login')}
                         >
-                            <Text style={styles.buttonText}>Get Started  →</Text>
+                            <Text style={Styles.buttonText}>Get Started  →</Text>
                         </TouchableOpacity>
                     </View>
 
                 </View>
             </SafeAreaView>
-        </LinearGradient>
+        </GradientBackground>
     );
 }
 
@@ -72,13 +70,6 @@ const styles = StyleSheet.create({
     },
     header: {
         alignItems: 'center'
-    },
-    brandName: {
-        fontSize: 28,
-        fontWeight: '900',
-        color: '#006B3C',
-        letterSpacing: 3,
-        textTransform: 'uppercase'
     },
     headerLine: {
         width: 40,
@@ -125,19 +116,6 @@ const styles = StyleSheet.create({
     footer: {
         width: '100%',
         alignItems: 'center'
-    },
-    button: {
-        width: '100%',
-        height: 60,
-        backgroundColor: '#006B3C',
-        borderRadius: 15,
-        justifyContent: 'center',
-        alignItems: 'center'
-    },
-    buttonText: {
-        color: '#fff',
-        fontSize: 18,
-        fontWeight: 'bold'
     },
     signInContainer: {
         flexDirection: 'row',

@@ -14,7 +14,8 @@ import {
     Dimensions // lấy tỉ lệ màn hình thực tế
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { LinearGradient } from 'expo-linear-gradient';
+import GradientBackground from '../components/GradientBackground'; //gọi Component để loang màu
+import Styles from '../styles/Styles';
 
 //lấy chiều cao và chiều rộng của điện thoại đang dùng
 const { width, height } = Dimensions.get('window');
@@ -26,11 +27,7 @@ const Login = () => {
     const [password, setPassword] = useState('');
 
     return (
-        // Thêm LinearGradient bọc ngoài cùng để loang màu
-        <LinearGradient
-            colors={['#4facfe', '#ffffff']} // Màu xanh dương loang dần sang trắng
-            style={{ flex: 1 }}
-        >
+        <GradientBackground>
             <SafeAreaView style={styles.container}>
                 {/* Chạm ra ngoài để ẩn bàn phím */}
                 <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -101,8 +98,9 @@ const Login = () => {
                                         </TouchableOpacity>
 
                                         <View style={styles.actionSection}>
-                                            <TouchableOpacity style={styles.loginButton}>
-                                                <Text style={styles.loginButtonText}>Sign In</Text>
+                                            <TouchableOpacity style={Styles.button}
+                                            onPress={() => navigation.navigate('Home')}>
+                                                <Text style={Styles.buttonText}>Sign In</Text>
                                             </TouchableOpacity>
                                         </View>
                                     </View>
@@ -110,7 +108,7 @@ const Login = () => {
                                     {/* footer */}
                                     <View style={styles.footer}>
                                         <Text style={styles.footerText}>Don't have an account? </Text>
-                                        <TouchableOpacity>
+                                        <TouchableOpacity onPress={() => navigation.navigate('Register')}>
                                             <Text style={styles.signUpText}>Sign Up</Text>
                                         </TouchableOpacity>
                                     </View>
@@ -120,7 +118,7 @@ const Login = () => {
                     </View>
                 </TouchableWithoutFeedback>
             </SafeAreaView>
-        </LinearGradient>
+        </GradientBackground>
     );
 };
 
@@ -219,25 +217,11 @@ const styles = StyleSheet.create({
     forgotBtn: { alignSelf: 'flex-end', marginBottom: 24 },
     forgotText: { color: '#006B3C', fontWeight: '700', fontSize: 13 },
     actionSection: { alignItems: 'center' },
-    //chỉnh màu nút Sign In
-    loginButton: {
-        width: '100%',
-        height: 55,
-        backgroundColor: '#006B3C',
-        borderRadius: 12,
-        justifyContent: 'center',
-        alignItems: 'center'
-    },
-    //chỉnh màu chuwx Sign In
-    loginButtonText: {
-        color: '#FFF',
-        fontSize: 17,
-        fontWeight: 'bold'
-    },
+    //footer bên dưới khung đăng nhập
     footer: {
         flexDirection: 'row',
         justifyContent: 'center',
-        marginTop: height * 0.04, // Cách form 4% chiều cao máy
+        marginTop: height * 0.04,
     },
     footerText: { color: '#666', fontSize: 15 },
     signUpText: { color: '#006B3C', fontWeight: 'bold', fontSize: 15 }
