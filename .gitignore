@@ -205,3 +205,11 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Project-local files (not source code)
+BAI TAP LON 2026.pdf
+CLAUDE.md
+GiaiThichModels.txt
+api.txt
+db.mwb
+erd.png

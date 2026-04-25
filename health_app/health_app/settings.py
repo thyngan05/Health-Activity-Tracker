@@ -16,25 +16,27 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     # third party
-    # 'rest_framework',
-    # 'oauth2_provider',
-    # 'corsheaders',
-    # 'drf_yasg',
-    # 'cloudinary',
-    # 'django_ckeditor_5',
+    'rest_framework',
+    'oauth2_provider',
+    'corsheaders',
+    'drf_yasg',
+    'ckeditor',
+    'ckeditor_uploader',
+    'cloudinary',
     # local apps
-    # 'apps.core',
-    # 'apps.accounts',
-    # 'apps.health_profile',
-    # 'apps.workout',
-    # 'apps.nutrition',
-    # 'apps.journal',
-    # 'apps.reminders',
-    # 'apps.statistics',
-    # 'apps.notifications',
+    'apps.base',
+    'apps.accounts',
+    'apps.health_profile',
+    'apps.workout',
+    'apps.nutrition',
+    'apps.journal',
+    'apps.reminders',
+    'apps.statistics',
+    'apps.notifications',
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -45,6 +47,11 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'health_app.urls'
+import cloudinary.api
+cloudinary.config(
+    cloud_name='ddf2xy3td',
+    api_key='496589552653677',
+    api_secret='dUlfWgoEUs2NjrqC0DdFPSyWjoo')
 
 TEMPLATES = [
     {
@@ -65,21 +72,22 @@ WSGI_APPLICATION = 'health_app.wsgi.application'
 
 DATABASES = {
     'default': {
-        # 'ENGINE': 'django.db.backends.mysql',
-        # 'NAME': 'health_tracker_db',
-        # 'USER': 'root',
-        # 'PASSWORD': '123456',
-        # 'HOST': 'localhost',
-        # 'PORT': '3306',
-        # 'OPTIONS': {
-        #     'charset': 'utf8mb4',
-        #     'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-        # },
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'health_tracker_db',
+        'USER': 'root',
+        'PASSWORD': '123456',
+        'HOST': 'localhost',
+        'PORT': '3306',
+        'OPTIONS': {
+            'charset': 'utf8mb4',
+            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
+        },
     }
 }
-
+CLIENT_ID = 'YgX07FZdqX1afrF5WRva46WcYxQaVO0DNeJWpEvC'
+CLIENT_SECRET ='s868EFtL9KJbzPXkWsLqiValHRPMTLVm0O0DRFbHNv8tD2FRrC0OT3ZVFijlBTsSEvea7thHlUfHj3aIusK2I9ePLBpBsfwq0QqU5RuBXAkGPMU0yQWs0de0HMs1PgxW'
+#access_token": "1VrUnOzsrmwYq0rqKHs536dzvTxNWW"
+#"refresh_token": "DUvyhv6Xs4dqfbnW3ND3qbBGVg1oY4"
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
@@ -94,3 +102,28 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+CKEDITOR_UPLOAD_PATH = 'uploads/'
+AUTH_USER_MODEL = 'accounts.User'
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'oauth2_provider.contrib.rest_framework.OAuth2Authentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 10,
+}
+
+OAUTH2_PROVIDER = {
+    'ACCESS_TOKEN_EXPIRE_SECONDS': 3600,
+    'REFRESH_TOKEN_EXPIRE_SECONDS': 86400 * 7,
+    'SCOPES': {
+        'read':   'Đọc dữ liệu',
+        'write':  'Ghi dữ liệu',
+        'expert': 'Quyền chuyên gia',
+    },
+}
+
+CORS_ALLOW_ALL_ORIGINS = True

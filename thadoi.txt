@@ -1,0 +1,157 @@
+===================================================
+TỔNG HỢP THAY ĐỔI - HEALTH ACTIVITY TRACKER
+===================================================
+
+--------------------------------------------------
+1. health_app/apps/base/apps.py
+--------------------------------------------------
+- Sửa: CoreConfig.name = 'apps.core' -> BaseConfig.name = 'apps.base'
+- Sửa: class CoreConfig -> class BaseConfig
+
+--------------------------------------------------
+2. health_app/apps/accounts/models.py  (VIẾT MỚI)
+--------------------------------------------------
+- User (kế thừa AbstractUser):
+    + email, full_name, phone, avatar (CloudinaryField null/blank)
+    + role: choices ['user', 'expert']
+    + USERNAME_FIELD = 'email'
+- ExpertProfile (kế thừa BaseModel):
+    + OneToOne -> User (related_name='expert_profile')
+    + specialty, certification, bio, years_experience
+    + rating (DecimalField 0-5), is_available
+- UserExpertConnection (kế thừa BaseModel):
+    + FK user, FK expert
+    + status: pending/active/ended
+    + ended_at, note
+    + unique_together = ('user', 'expert')
+- ChatMessage (kế thừa BaseModel):
+    + FK connection, FK sender
+    + content, msg_type (text/image/file), is_read
+
+--------------------------------------------------
+3. health_app/apps/health_profile/models.py  (VIẾT MỚI)
+--------------------------------------------------
+- HealthProfile (kế thừa BaseModel):
+    + OneToOne -> User (related_name='health_profile')
+    + height_cm, weight_kg, date_of_birth, gender
+    + goal (lose/gain/maintain), activity_level
+    + target_weight_kg
+    + @property bmi (tính từ height/weight, không lưu DB)
+- DailyTracking (kế thừa BaseModel):
+    + FK user
+    + date, water_ml, steps, heart_rate_avg, heart_rate_max
+    + calories_burned, sleep_hours, weight_kg
+    + unique_together = ('user', 'date') + composite index
+
+--------------------------------------------------
+4. health_app/apps/workout/models.py  (VIẾT MỚI)
+--------------------------------------------------
+- Exercise (kế thừa BaseModel):
+    + name (db_index), category, muscle_group
+    + description (RichTextField null/blank)
+    + duration_min, cal_per_min, difficulty (easy/medium/hard)
+    + video_url
+- WorkoutPlan (kế thừa BaseModel):
+    + FK user, FK expert (SET_NULL)
+    + plan_name, goal, start_date, end_date
+    + frequency_per_week, status (draft/active/done)
+- PlanExercise - junction N:M WorkoutPlan <-> Exercise:
+    + FK plan, FK exercise
+    + day_of_week (Mon-Sun), sets, reps, duration_min, order_index
+    + ordering = ['day_of_week', 'order_index']
+- WorkoutSession (kế thừa BaseModel):
+    + FK user, FK plan (SET_NULL)
+    + session_date, duration_min, calories_burned
+    + status (done/skipped), note
+
+--------------------------------------------------
+5. health_app/apps/nutrition/models.py  (VIẾT MỚI)
+--------------------------------------------------
+- NutritionPlan (kế thừa BaseModel):
+    + FK user, FK expert (SET_NULL)
+    + plan_name, goal, total_calories, start_date, end_date, status
+- Meal (kế thừa BaseModel):
+    + FK nutrition_plan
+    + meal_type (breakfast/lunch/dinner/snack), meal_name
+    + day_of_week, total_calories, total_protein_g, total_carb_g, total_fat_g
+- MealFoodItem (kế thừa BaseModel):
+    + FK meal
+    + food_name, quantity_g, calories
+    + protein_g, carb_g, fat_g
+
+--------------------------------------------------
+6. health_app/apps/journal/models.py  (VIẾT MỚI)
+--------------------------------------------------
+- HealthJournal (kế thừa BaseModel):
+    + FK user, FK WorkoutSession (SET_NULL)
+    + entry_date (db_index), content
+    + mood (great/good/neutral/bad)
+    + energy_level (PositiveSmallIntegerField validate 1-10)
+    + ordering = ['-entry_date']
+
+--------------------------------------------------
+7. health_app/apps/reminders/models.py  (VIẾT MỚI)
+--------------------------------------------------
+- Reminder (kế thừa BaseModel):
+    + FK user
+    + type (water/workout/rest/custom), title
+    + remind_time (TimeField), repeat_days
+    + active (kế thừa BaseModel) = bật/tắt nhắc nhở
+
+--------------------------------------------------
+8. health_app/apps/statistics/models.py  (VIẾT MỚI)
+--------------------------------------------------
+- HealthReport (kế thừa BaseModel):
+    + FK user
+    + period_type (week/month/year), period_start, period_end
+    + avg_bmi, total_workout_min, total_cal_burned
+    + avg_water_ml, avg_steps, avg_sleep_hours
+    + ordering = ['-period_start']
+
+--------------------------------------------------
+9. health_app/apps/notifications/models.py  (VIẾT MỚI)
+--------------------------------------------------
+- Notification (kế thừa BaseModel):
+    + FK user
+    + title, body
+    + type (reminder/system/expert/workout/nutrition)
+    + is_read
+    + ordering = ['-created_date']
+
+--------------------------------------------------
+10. health_app/health_app/settings.py  (CẬP NHẬT)
+--------------------------------------------------
+- Bật INSTALLED_APPS:
+    + rest_framework, oauth2_provider, corsheaders, drf_yasg
+    + ckeditor, cloudinary
+    + apps.base, apps.accounts, apps.health_profile, apps.workout
+    + apps.nutrition, apps.journal, apps.reminders, apps.statistics
+    + apps.notifications
+- Thêm cloudinary.config (cloud_name, api_key, api_secret)
+- Chuyển database từ SQLite sang MySQL (mysqlclient)
+- Thêm AUTH_USER_MODEL = 'accounts.User'
+- Thêm REST_FRAMEWORK config (OAuth2 auth, pagination)
+- Thêm OAUTH2_PROVIDER config (token expire, scopes)
+- Thêm CORS_ALLOW_ALL_ORIGINS = True
+
+--------------------------------------------------
+LỖI ĐÃ SỬA TRONG QUÁ TRÌNH SETUP
+--------------------------------------------------
+1. apps/base/apps.py: name='apps.core' -> 'apps.base' (sai tên app)
+2. settings.py: 'mysqlclient' trong INSTALLED_APPS -> XÓA (driver, không phải app)
+3. settings.py: pymysql patch -> XÓA (dùng mysqlclient trực tiếp)
+4. accounts/models.py: CloudinaryField() -> CloudinaryField(null=True, blank=True)
+5. workout/models.py: RichTextField() -> RichTextField(null=True, blank=True)
+6. Migrations: xóa migration cũ (SQLite), tạo lại cho MySQL
+
+--------------------------------------------------
+MIGRATIONS ĐÃ TẠO (mỗi app: 0001_initial.py)
+--------------------------------------------------
+apps/accounts/migrations/0001_initial.py
+apps/health_profile/migrations/0001_initial.py
+apps/workout/migrations/0001_initial.py
+apps/nutrition/migrations/0001_initial.py
+apps/journal/migrations/0001_initial.py
+apps/reminders/migrations/0001_initial.py
+apps/statistics/migrations/0001_initial.py
+apps/notifications/migrations/0001_initial.py
