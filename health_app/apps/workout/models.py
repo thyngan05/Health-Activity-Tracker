@@ -18,7 +18,7 @@ class Exercise(BaseModel):
     duration_min = models.IntegerField(default=30)
     cal_per_min  = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     difficulty   = models.CharField(max_length=10, choices=Difficulty.choices, default=Difficulty.MEDIUM)
-    video_url    = models.CharField(max_length=500, null=True, blank=True)
+    video_url    = models.CharField(max_length=500, null=True, blank=True)  # URL YouTube/Vimeo
 
     def __str__(self):
         return self.name

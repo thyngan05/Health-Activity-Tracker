@@ -86,8 +86,8 @@ DATABASES = {
 }
 CLIENT_ID = 'YgX07FZdqX1afrF5WRva46WcYxQaVO0DNeJWpEvC'
 CLIENT_SECRET ='s868EFtL9KJbzPXkWsLqiValHRPMTLVm0O0DRFbHNv8tD2FRrC0OT3ZVFijlBTsSEvea7thHlUfHj3aIusK2I9ePLBpBsfwq0QqU5RuBXAkGPMU0yQWs0de0HMs1PgxW'
-#access_token": "1VrUnOzsrmwYq0rqKHs536dzvTxNWW"
-#"refresh_token": "DUvyhv6Xs4dqfbnW3ND3qbBGVg1oY4"
+#access_token": "WShFAX8JzAhvkr9QWnT8FRiIGzPFip"
+#"refresh_token": "BRJrlk8uYoJoOjbMWWLRYD8NnXsC4P"
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
