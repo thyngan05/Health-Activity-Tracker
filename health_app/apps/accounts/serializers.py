@@ -1,3 +1,4 @@
+from django.utils import timezone
 from rest_framework import serializers
 from .models import User, ExpertProfile, UserExpertConnection, ChatMessage
 #================================================USER=============================================================
@@ -10,7 +11,7 @@ class SimpleUserSerializer(serializers.ModelSerializer):
 class UserSerializer(SimpleUserSerializer):
     class Meta:
         model = SimpleUserSerializer.Meta.model
-        fields = SimpleUserSerializer.Meta.fields + ['id', 'username', 'password', 'email','avatar']
+        fields = SimpleUserSerializer.Meta.fields + ['id', 'username', 'password', 'email', 'full_name', 'phone', 'role']
         extra_kwargs = {
             'password': {'write_only': True}
         }
@@ -25,6 +26,8 @@ class UserSerializer(SimpleUserSerializer):
         user = User(**validated_data)
         user.set_password(validated_data['password'])
         user.save()
+        if user.role == 'expert':
+            ExpertProfile.objects.create(user=user)
         return user
     
 class UserChangePasswordSerializer(serializers.Serializer):
@@ -47,28 +50,77 @@ class ExpertProfileSerializer(serializers.ModelSerializer):
      class Meta:
          model = ExpertProfile
          fields = ['id', 'user', 'specialty', 'rating', 'is_available']
+         extra_kwargs = {
+             'rating': {'read_only': True},
+             'user': {'read_only': True},
+         }
          
 class ExpertProfileDetailSerializer(ExpertProfileSerializer):
     class Meta:
         model = ExpertProfileSerializer.Meta.model
         fields = ExpertProfileSerializer.Meta.fields + ['certification', 'bio', 'years_experience']
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['user'] = {
+            'id': instance.user.id,
+            'full_name': instance.user.full_name,
+            'avatar': instance.user.avatar.url if instance.user.avatar else None,
+        }
+        return data
+
+
+class ExpertProfileMeSerializer(ExpertProfileDetailSerializer):
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['user'] = UserSerializer(instance.user).data
+        return data
          
 class UserExpertConnectionSerializer(serializers.ModelSerializer):
     class Meta:
-        model = UserExpertConnection    
-        fields = ['id','user', 'expert','status','created_date','ended_at']
+        model = UserExpertConnection
+        fields = ['id', 'user', 'expert', 'note', 'status', 'ended_at', 'created_date']
         extra_kwargs = {
-            'user': {'write_only': True},
-            'expert': {'write_only': True}   
+            'user': {'read_only': True},
+            'expert': {'read_only': True},
+            'ended_at': {'read_only': True},
         }
+
+    def validate(self, data):
+        new_status = data.get('status')
+        if new_status is None or self.instance is None:
+            return data
+
+        current = self.instance.status
+        is_expert = self.context['request'].user.role == 'expert'
+
+        if current == 'ended':
+            raise serializers.ValidationError({'status': 'Kết nối đã kết thúc, không thể thay đổi trạng thái.'})
+
+        if current == 'pending' and new_status == 'active':
+            if not is_expert:
+                raise serializers.ValidationError({'status': 'Chỉ chuyên gia mới được chấp nhận kết nối.'})
+        elif current == 'pending' and new_status == 'ended':
+            pass
+        elif current == 'active' and new_status == 'ended':
+            pass
+        else:
+            raise serializers.ValidationError({'status': f"Không thể chuyển từ '{current}' sang '{new_status}'."})
+
+        if new_status == 'ended':
+            data['ended_at'] = timezone.now()
+
+        return data
+        
     
 class ChatMessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ChatMessage
         fields = ['id','connection','sender','content','msg_type','is_read']
         extra_kwargs = {
-                'sender': {'write_only': True},
-                'connection': {'write_only': True}   
-            }    
+            'connection': {'read_only': True},
+            'sender': {'read_only': True},
+        }
+          
   
             

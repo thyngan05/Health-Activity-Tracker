@@ -16,7 +16,6 @@ class Reminder(BaseModel):
     title       = models.CharField(max_length=150)
     remind_time = models.TimeField()
     repeat_days = models.CharField(max_length=50, null=True, blank=True)
-    # active (kế thừa từ BaseModel) = bật/tắt nhắc nhở
 
     def __str__(self):
         return f"[{self.type}] {self.title} - {self.remind_time} ({self.user.email})"

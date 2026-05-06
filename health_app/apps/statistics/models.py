@@ -20,7 +20,6 @@ class HealthReport(BaseModel):
     avg_water_ml      = models.IntegerField(default=0)
     avg_steps         = models.IntegerField(default=0)
     avg_sleep_hours   = models.DecimalField(max_digits=4, decimal_places=2, null=True, blank=True)
-    # created_date (kế thừa từ BaseModel) đóng vai trò generated_at
 
     class Meta:
         ordering = ['-period_start']

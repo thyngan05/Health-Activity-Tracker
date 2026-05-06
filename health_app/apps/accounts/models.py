@@ -48,7 +48,7 @@ class UserExpertConnection(BaseModel):
     status   = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
     ended_at = models.DateTimeField(null=True, blank=True)
     note     = models.TextField(null=True, blank=True)
-    # created_date (kế thừa từ BaseModel) đóng vai trò connected_at
+
 
     class Meta:
         unique_together = ('user', 'expert')
