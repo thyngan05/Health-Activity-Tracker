@@ -1,26 +1,30 @@
 import React, { useState } from 'react';
 import {
     View, Text, StyleSheet, ScrollView, TouchableOpacity,
-    Image, SafeAreaView, TextInput
+    TextInput, StatusBar
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { GlobalStyles } from '../styles/Styles';
+import Header from '../components/Header';
 
 const Vitality = () => {
     const navigation = useNavigation();
 
-    // Các trạng thái tĩnh để demo tương tác
     const [selectedMood, setSelectedMood] = useState('Good');
-    const [energyLevel, setEnergyLevel] = useState(80);
+    const [energyLevel, setEnergyLevel] = useState(75);
     const [note, setNote] = useState('');
 
     const moods = [
-        { id: 'Sad', label: 'Sad', emoji: 'emoticon-sad', color: '#FFB74D' },
-        { id: 'Okay', label: 'Okay', emoji: 'emoticon-neutral', color: '#FFF176' },
-        { id: 'Good', label: 'Good', emoji: 'emoticon-happy', color: '#81C784' },
-        { id: 'Great', label: 'Great', emoji: 'emoticon-excited', color: '#4DB6AC' },
+        { id: 'Sad', label: 'Down', emoji: 'emoticon-sad', color: '#FFB74D', level: 25 },
+        { id: 'Okay', label: 'Okay', emoji: 'emoticon-neutral', color: '#FFF176', level: 50 },
+        { id: 'Good', label: 'Good', emoji: 'emoticon-happy', color: '#81C784', level: 75 },
+        { id: 'Great', label: 'Great', emoji: 'emoticon-excited', color: '#4DB6AC', level: 100 },
     ];
+
+    const handleMoodPress = (id, level) => {
+        setSelectedMood(id);
+        setEnergyLevel(level);
+    };
 
     const recentEntries = [
         {
@@ -29,7 +33,7 @@ const Vitality = () => {
             moodColor: '#81C784',
             time: 'Yesterday, 8:00 PM',
             energy: '75%',
-            note: 'Felt pretty productive today. Got a solid workout in and ate well, but...'
+            note: 'Felt pretty productive today. Got a solid workout in and ate well.'
         },
         {
             id: 2,
@@ -42,18 +46,10 @@ const Vitality = () => {
     ];
 
     return (
-        <SafeAreaView style={[GlobalStyles.safeArea, { backgroundColor: '#FFF' }]}>
-            {/* --- HEADER --- */}
-            <View style={styles.header}>
-                <TouchableOpacity onPress={() => navigation.goBack()}>
-                    <MaterialCommunityIcons name="chevron-left" size={30} color="#1A1A1A" />
-                </TouchableOpacity>
-                <View style={styles.headerTitleRow}>
-                    <MaterialCommunityIcons name="heart-pulse" size={24} color="#006B3C" />
-                    <Text style={styles.headerTitle}>HealthTrack</Text>
-                </View>
-                <Image source={{ uri: 'https://i.pravatar.cc/100?img=11' }} style={styles.avatar} />
-            </View>
+        <View style={{ flex: 1, backgroundColor: '#FFF' }}>
+            <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+
+            <Header />
 
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
                 <View style={styles.titleSection}>
@@ -69,7 +65,7 @@ const Vitality = () => {
                             <TouchableOpacity
                                 key={m.id}
                                 style={styles.moodItem}
-                                onPress={() => setSelectedMood(m.id)}
+                                onPress={() => handleMoodPress(m.id, m.level)}
                             >
                                 <View style={[
                                     styles.moodIconBg,
@@ -109,13 +105,13 @@ const Vitality = () => {
                     <Text style={styles.sectionLabel}>Notes</Text>
                     <TextInput
                         style={styles.noteInput}
-                        placeholder="What's on your mind? Did anything specific impact your mood today?"
+                        placeholder="What's on your mind?"
                         multiline
                         numberOfLines={4}
                         value={note}
                         onChangeText={setNote}
                     />
-                    <TouchableOpacity style={styles.saveBtn}>
+                    <TouchableOpacity style={styles.saveBtn} onPress={() => alert('Entry Saved!')}>
                         <MaterialCommunityIcons name="content-save-edit" size={20} color="#FFF" />
                         <Text style={styles.saveBtnText}>Save Entry</Text>
                     </TouchableOpacity>
@@ -141,22 +137,44 @@ const Vitality = () => {
                     </View>
                 ))}
 
-                <TouchableOpacity style={styles.viewAllBtn}>
+                <TouchableOpacity style={styles.viewAllBtn} onPress={() => navigation.navigate('HealthHistory')}>
                     <Text style={styles.viewAllText}>View All Entries</Text>
                 </TouchableOpacity>
 
                 <View style={{ height: 40 }} />
             </ScrollView>
-        </SafeAreaView>
+
+            {/* --- BOTTOM NAV (FOOTER) --- */}
+            <View style={styles.bottomNav}>
+                <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Home')}>
+                    <MaterialCommunityIcons name="home-outline" size={24} color="#999" />
+                    <Text style={styles.navText}>Home</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('WorkoutDetail')}>
+                    <MaterialCommunityIcons name="dumbbell" size={24} color="#999" />
+                    <Text style={styles.navText}>Workouts</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Meals')}>
+                    <MaterialCommunityIcons name="silverware-fork-knife" size={24} color="#999" />
+                    <Text style={styles.navText}>Meals</Text>
+                </TouchableOpacity>
+
+                {/* Trang hiện tại nên để Active sáng lên cho đẹp nè bà */}
+                <TouchableOpacity style={styles.navItem}>
+                    <View style={styles.activeNavPill}>
+                        <MaterialCommunityIcons name="chart-box" size={24} color="#006B3C" />
+                        <Text style={styles.activeNavText}>Vitality</Text>
+                    </View>
+                </TouchableOpacity>
+            </View>
+        </View>
     );
 };
 
 const styles = StyleSheet.create({
-    header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20 },
-    headerTitleRow: { flexDirection: 'row', alignItems: 'center' },
-    headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#006B3C', marginLeft: 5 },
-    avatar: { width: 35, height: 35, borderRadius: 18 },
-    scrollContent: { paddingHorizontal: 20 },
+    scrollContent: { paddingHorizontal: 20, paddingTop: 10 },
     titleSection: { marginBottom: 20 },
     mainTitle: { fontSize: 28, fontWeight: 'bold', color: '#1A1A1A' },
     subTitle: { fontSize: 14, color: '#666', marginTop: 5 },
@@ -198,7 +216,44 @@ const styles = StyleSheet.create({
         borderWidth: 1, borderColor: '#E9ECEF', padding: 15,
         borderRadius: 12, alignItems: 'center', marginTop: 10
     },
-    viewAllText: { color: '#666', fontWeight: 'bold' }
+    viewAllText: { color: '#666', fontWeight: 'bold' },
+    bottomNav: {
+        flexDirection: 'row',
+        backgroundColor: '#FFF',
+        paddingVertical: 12,
+        borderTopWidth: 1,
+        borderColor: '#EEE',
+        justifyContent: 'space-around',
+        alignItems: 'center',
+        paddingBottom: 35,
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+    },
+    navItem: {
+        alignItems: 'center',
+        flex: 1,
+    },
+    navText: {
+        fontSize: 10,
+        color: '#999',
+        marginTop: 4,
+    },
+    activeNavPill: {
+        backgroundColor: '#E6F4EA',
+        paddingHorizontal: 15,
+        paddingVertical: 6,
+        borderRadius: 20,
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
+    activeNavText: {
+        color: '#006B3C',
+        fontWeight: 'bold',
+        marginLeft: 5,
+        fontSize: 12
+    }
 });
 
 export default Vitality;

@@ -3,7 +3,6 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 
-
 import Splash from './screens/Splash';
 import Login from './screens/Login';
 import Register from './screens/Register';
@@ -14,6 +13,8 @@ import HealthHistory from './screens/HealthHistory';
 import WorkoutDetail from './screens/WorkoutDetail';
 import Meals from './screens/Meals';
 import Vitality from './screens/Vitality';
+import Reminders from './screens/Reminders';
+import Experts from './screens/Experts';
 
 const Stack = createStackNavigator();
 
@@ -24,17 +25,12 @@ export default function App() {
         initialRouteName="Splash"
         screenOptions={{
           headerShown: false,
-          //giúp màn hình trượt ngang mượt mà
           cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS
         }}
       >
-
         <Stack.Screen name="Splash" component={Splash} />
-
         <Stack.Screen name="Login" component={Login} />
-
         <Stack.Screen name="Register" component={Register} />
-
         <Stack.Screen name="Home" component={Home} />
         <Stack.Screen name="WaterIntake" component={WaterIntake} />
         <Stack.Screen name="ProfileHealth" component={ProfileHealth} />
@@ -42,7 +38,8 @@ export default function App() {
         <Stack.Screen name="WorkoutDetail" component={WorkoutDetail} />
         <Stack.Screen name="Meals" component={Meals} />
         <Stack.Screen name="Vitality" component={Vitality} />
-
+        <Stack.Screen name="Reminders" component={Reminders} />
+        <Stack.Screen name="Experts" component={Experts} />
       </Stack.Navigator>
     </NavigationContainer>
   );
