@@ -1,24 +1,32 @@
 from rest_framework import serializers
 
-from .models import Exercise, WorkoutPlan, PlanExercise, WorkoutSession
+from apps.accounts.models import User
+from .models import MuscleGroup, Exercise, WorkoutPlan, PlanExercise, WorkoutSession
 
-#Danh sasch baif tap
+
+class MuscleGroupSerializer(serializers.ModelSerializer):
+    class Meta:
+        model  = MuscleGroup
+        fields = ['id', 'name']
+
+
 class ExerciseListSerializer(serializers.ModelSerializer):
+    primary_muscle    = MuscleGroupSerializer(read_only=True)
+    secondary_muscles = MuscleGroupSerializer(many=True, read_only=True)
+
     class Meta:
         model  = Exercise
-        fields = ['id', 'name', 'category', 'muscle_group', 'difficulty', 'duration_min', 'cal_per_min']
+        fields = ['id', 'name', 'category', 'primary_muscle', 'secondary_muscles', 'difficulty', 'duration_min', 'cal_per_min']
 
 
 class ExerciseDetailSerializer(ExerciseListSerializer):
     class Meta:
         model  = ExerciseListSerializer.Meta.model
         fields = ExerciseListSerializer.Meta.fields + ['description', 'video_url', 'created_date']
-# Kế hoạch tập luyện có d/s các bài tập
+
 class PlanExerciseSerializer(serializers.ModelSerializer):
     exercise    = ExerciseListSerializer(read_only=True)
-    exercise_id = serializers.PrimaryKeyRelatedField(
-        queryset=Exercise.objects.all(), source='exercise', write_only=True
-    )
+    exercise_id = serializers.PrimaryKeyRelatedField(queryset=Exercise.objects.all(), source='exercise', write_only=True)
 
     class Meta:
         model  = PlanExercise
@@ -33,10 +41,21 @@ class WorkoutPlanListSerializer(serializers.ModelSerializer):
 
 class WorkoutPlanDetailSerializer(WorkoutPlanListSerializer):
     plan_exercises = PlanExerciseSerializer(many=True, read_only=True)
+    user_id = serializers.PrimaryKeyRelatedField( queryset=User.objects.filter(role=User.Role.USER),source='user',write_only=True,required=False,
+    )
 
     class Meta:
         model  = WorkoutPlanListSerializer.Meta.model
-        fields = WorkoutPlanListSerializer.Meta.fields + ['plan_exercises', 'expert', 'created_date']
+        fields = WorkoutPlanListSerializer.Meta.fields + ['user_id', 'plan_exercises', 'expert', 'created_date']
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if instance.expert:
+            data['expert'] = {
+                'id':   instance.expert.id,
+                'name': instance.expert.user.full_name,
+            }
+        return data
 
 
 class WorkoutSessionListSerializer(serializers.ModelSerializer):
@@ -49,3 +68,6 @@ class WorkoutSessionDetailSerializer(WorkoutSessionListSerializer):
     class Meta:
         model  = WorkoutSessionListSerializer.Meta.model
         fields = WorkoutSessionListSerializer.Meta.fields + ['plan', 'note', 'created_date']
+        extra_kwargs = {
+            'plan': {'read_only': True},
+        }

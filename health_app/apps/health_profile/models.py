@@ -30,7 +30,7 @@ class HealthProfile(BaseModel):
     goal             = models.CharField(max_length=10, choices=Goal.choices, null=True, blank=True)
     activity_level   = models.CharField(max_length=15, choices=ActivityLevel.choices, null=True, blank=True)
     target_weight_kg = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
-
+    #thuoc tinh truy xuat
     @property
     def bmi(self):
         if self.height_cm and self.weight_kg and self.height_cm > 0:

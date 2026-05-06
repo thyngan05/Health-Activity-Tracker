@@ -5,20 +5,28 @@ from apps.base.models import BaseModel
 from apps.accounts.models import User, ExpertProfile
 
 
+class MuscleGroup(BaseModel):
+    name = models.CharField(max_length=100, unique=True)
+
+    def __str__(self):
+        return self.name
+
+
 class Exercise(BaseModel):
     class Difficulty(models.TextChoices):
         EASY   = 'easy',   'Easy'
         MEDIUM = 'medium', 'Medium'
         HARD   = 'hard',   'Hard'
 
-    name         = models.CharField(max_length=150, db_index=True)
-    category     = models.CharField(max_length=80, null=True, blank=True)
-    muscle_group = models.CharField(max_length=100, null=True, blank=True)
-    description  = RichTextField(null=True, blank=True)
-    duration_min = models.IntegerField(default=30)
-    cal_per_min  = models.DecimalField(max_digits=5, decimal_places=2, default=0)
-    difficulty   = models.CharField(max_length=10, choices=Difficulty.choices, default=Difficulty.MEDIUM)
-    video_url    = models.CharField(max_length=500, null=True, blank=True)
+    name              = models.CharField(max_length=150, db_index=True)
+    category          = models.CharField(max_length=80, null=True, blank=True)
+    primary_muscle    = models.ForeignKey(MuscleGroup, null=True, blank=True, on_delete=models.SET_NULL, related_name='primary_exercises')
+    secondary_muscles = models.ManyToManyField(MuscleGroup, blank=True, related_name='secondary_exercises')
+    description       = RichTextField(null=True, blank=True)
+    duration_min      = models.IntegerField(default=30)
+    cal_per_min       = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    difficulty        = models.CharField(max_length=10, choices=Difficulty.choices, default=Difficulty.MEDIUM)
+    video_url         = models.CharField(max_length=500, null=True, blank=True)
 
     def __str__(self):
         return self.name
@@ -82,7 +90,7 @@ class WorkoutSession(BaseModel):
     user            = models.ForeignKey(User, on_delete=models.CASCADE, related_name='workout_sessions')
     plan            = models.ForeignKey(WorkoutPlan, on_delete=models.SET_NULL,
                                         null=True, blank=True, related_name='sessions')
-    session_date    = models.DateField()
+    session_date    = models.DateField(auto_now_add=True)
     duration_min    = models.IntegerField(default=0)
     calories_burned = models.IntegerField(default=0)
     status          = models.CharField(max_length=10, choices=Status.choices, default=Status.DONE)

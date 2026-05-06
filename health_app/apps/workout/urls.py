@@ -5,11 +5,13 @@ from . import views
 
 app_name = 'workout'
 
-r = DefaultRouter()
-r.register('exercises', views.ExerciseViewSet,basename='exercise')
-r.register('plans', views.WorkoutPlanViewSet,basename='workout-plan')
-r.register('sessions',views.WorkoutSessionViewSet,basename='workout-session')
+workout_router = DefaultRouter()
+workout_router.register('exercises', views.ExerciseViewSet, basename='exercise')
+workout_router.register('plans', views.WorkoutPlanViewSet, basename='plan')
+workout_router.register('sessions', views.WorkoutSessionViewSet, basename='session')
 
 urlpatterns = [
-    path('', include(r.urls)),
+    path('', include(workout_router.urls)),
 ]
+
+

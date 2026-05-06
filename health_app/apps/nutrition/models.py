@@ -29,6 +29,17 @@ class NutritionPlan(BaseModel):
         return f"{self.plan_name} ({self.user.email})"
 
 
+class FoodItem(BaseModel):
+    food_name         = models.CharField(max_length=150, db_index=True)
+    calories_per_100g = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    protein_per_100g  = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    carb_per_100g     = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    fat_per_100g      = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+
+    def __str__(self):
+        return self.food_name
+
+
 class Meal(BaseModel):
     class MealType(models.TextChoices):
         BREAKFAST = 'breakfast', 'Breakfast'
@@ -60,7 +71,7 @@ class Meal(BaseModel):
 
 class MealFoodItem(BaseModel):
     meal       = models.ForeignKey(Meal, on_delete=models.CASCADE, related_name='food_items')
-    food_name  = models.CharField(max_length=150)
+    food_item  = models.ForeignKey(FoodItem, on_delete=models.CASCADE, related_name='meal_food_items')
     quantity_g = models.DecimalField(max_digits=7, decimal_places=2, default=100)
     calories   = models.IntegerField(default=0)
     protein_g  = models.DecimalField(max_digits=6, decimal_places=2, default=0)
@@ -68,4 +79,4 @@ class MealFoodItem(BaseModel):
     fat_g      = models.DecimalField(max_digits=6, decimal_places=2, default=0)
 
     def __str__(self):
-        return f"{self.food_name} ({self.quantity_g}g)"
+        return f"{self.food_item.food_name} x{self.quantity_g}g (meal {self.meal_id})"
