@@ -13,6 +13,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { GlobalStyles } from '../styles/Styles';
 import Header from '../components/Header';
+import SafeScreen from '../components/SafeScreen';
+import Footer from '../components/Footer';
 
 const Home = () => {
   const navigation = useNavigation();
@@ -28,11 +30,8 @@ const Home = () => {
   }, [route.params?.updatedWater]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#FFF' }}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
-
+    <SafeScreen>
       <Header />
-
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -145,18 +144,8 @@ const Home = () => {
       </ScrollView>
 
       {/* --- BOTTOM NAV --- */}
-      <View style={styles.bottomNav}>
-        <TouchableOpacity style={styles.navItem}>
-          <View style={styles.activeNavPill}>
-            <MaterialCommunityIcons name="home" size={24} color="#006B3C" />
-            <Text style={styles.activeNavText}>Home</Text>
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('WorkoutDetail')}><MaterialCommunityIcons name="dumbbell" size={24} color="#999" /><Text style={styles.navText}>Workouts</Text></TouchableOpacity>
-        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Meals')}><MaterialCommunityIcons name="silverware-fork-knife" size={24} color="#999" /><Text style={styles.navText}>Meals</Text></TouchableOpacity>
-        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Vitality')}><MaterialCommunityIcons name="chart-box-outline" size={24} color="#999" /><Text style={styles.navText}>Vitality</Text></TouchableOpacity>
-      </View>
-    </View>
+      <Footer />
+    </SafeScreen>
   );
 };
 

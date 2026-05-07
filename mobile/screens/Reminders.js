@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Switch, TextInput } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Footer from '../components/Footer';
 
 const Reminders = ({ navigation }) => {
   const [reminders, setReminders] = useState([
@@ -54,36 +55,7 @@ const Reminders = ({ navigation }) => {
         </View>
       </ScrollView>
 
-      {/* Thanh Bottom Nav đã sửa lỗi điều hướng */}
-      <View style={styles.bottomNav}>
-        <TouchableOpacity
-          style={styles.navItem}
-          onPress={() =>
-            navigation.reset({
-              index: 0,
-              routes: [{ name: 'Home' }],
-            })
-          }
-        >
-          <MaterialCommunityIcons name="home" size={26} color="#006B3C" />
-          <Text style={[styles.navText, {color: '#006B3C', fontWeight: 'bold'}]}>Home</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('WorkoutDetail')}>
-          <MaterialCommunityIcons name="dumbbell" size={26} color="#999" />
-          <Text style={styles.navText}>Workouts</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Meals')}>
-          <MaterialCommunityIcons name="silverware-fork-knife" size={26} color="#999" />
-          <Text style={styles.navText}>Meals</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Vitality')}>
-          <MaterialCommunityIcons name="chart-box-outline" size={26} color="#999" />
-          <Text style={styles.navText}>Vitality</Text>
-        </TouchableOpacity>
-      </View>
+      <Footer />
     </View>
   );
 };

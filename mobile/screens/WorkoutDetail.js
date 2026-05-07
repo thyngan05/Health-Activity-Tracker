@@ -3,11 +3,13 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, SafeAreaVi
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { GlobalStyles } from '../styles/Styles';
+import Header from '../components/Header';
+import SafeScreen from '../components/SafeScreen';
+import Footer from '../components/Footer';
 
 const WorkoutDetail = () => {
     const navigation = useNavigation();
 
-    // --- LOGIC TẠO NGÀY TỰ ĐỘNG (GIỐNG STYLE CHUẨN CỦA THẦY) ---
     const generateDays = () => {
         const daysArray = [];
         const today = new Date();
@@ -30,7 +32,6 @@ const WorkoutDetail = () => {
 
     const [days, setDays] = useState(generateDays());
 
-    // Dữ liệu bài tập đã được cập nhật hình ảnh "xịn"
     const [exercises, setExercises] = useState([
         {
             id: '1',
@@ -70,14 +71,13 @@ const WorkoutDetail = () => {
     };
 
     return (
-        <SafeAreaView style={[GlobalStyles.safeArea, { backgroundColor: '#FAFAFA' }]}>
-            {/* --- HEADER --- */}
-            <View style={styles.header}>
-                <TouchableOpacity onPress={() => navigation.goBack()}>
-                    <MaterialCommunityIcons name="arrow-left" size={24} color="#00B894" />
+        <SafeScreen>
+           <Header />
+           <View style={styles.subHeader}>
+                <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+                    <MaterialCommunityIcons name="chevron-left" size={28} color="#00B894" />
+                    <Text style={styles.headerTitle}>Upper Body Power</Text>
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Upper Body Power</Text>
-                <Image source={{ uri: 'https://i.pravatar.cc/100?img=11' }} style={styles.avatar} />
             </View>
 
             {/* --- CALENDAR STRIP (BÂY GIỜ ĐÃ TỰ ĐỘNG) --- */}
@@ -151,21 +151,31 @@ const WorkoutDetail = () => {
                 <View style={{ height: 100 }} />
             </ScrollView>
 
-            <View style={styles.footer}>
+            <View style={styles.floatingAction}>
                 <TouchableOpacity style={styles.startBtn}>
                     <MaterialCommunityIcons name="play" size={24} color="#FFF" />
                     <Text style={styles.startBtnText}>Start Workout</Text>
                 </TouchableOpacity>
             </View>
-        </SafeAreaView>
+            <Footer activeTab="Home" />
+        </SafeScreen>
     );
 };
 
 const styles = StyleSheet.create({
-    header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20 },
-    headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#00B894' },
-    avatar: { width: 35, height: 35, borderRadius: 18 },
-    calendarContainer: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, marginBottom: 20 },
+    // Thanh tiêu đề phụ chứa nút Back
+    subHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 20,
+        paddingVertical: 10,
+        backgroundColor: '#FFF'
+    },
+    backBtn: { flexDirection: 'row', alignItems: 'center' },
+    headerTitle: { fontSize: 18, fontWeight: 'bold', color: '#1A1A1A', marginLeft: 5 },
+
+    // Calendar
+    calendarContainer: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, marginVertical: 15 },
     dayCard: { width: 60, height: 80, borderRadius: 15, backgroundColor: '#FFF', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#EEE' },
     dayCardActive: { backgroundColor: '#3B82F6', borderColor: '#3B82F6', elevation: 5 },
     dayText: { fontSize: 12, color: '#666', fontWeight: 'bold' },
@@ -173,13 +183,17 @@ const styles = StyleSheet.create({
     dateText: { fontSize: 18, fontWeight: 'bold', color: '#1A1A1A', marginTop: 5 },
     dateTextActive: { color: '#FFF' },
     dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: '#FF4D6D', marginTop: 5 },
+
+    // Content
     scrollContent: { paddingHorizontal: 20 },
     infoSection: { marginBottom: 20 },
-    categoryTitle: { fontSize: 18, fontWeight: 'bold', color: '#1A1A1A' },
+    categoryTitle: { fontSize: 20, fontWeight: 'bold', color: '#1A1A1A' },
     metaRow: { flexDirection: 'row', marginTop: 8 },
     metaItem: { flexDirection: 'row', alignItems: 'center', marginRight: 20 },
     metaText: { fontSize: 14, color: '#666', marginLeft: 5 },
-    exerciseCard: { backgroundColor: '#FFF', borderRadius: 20, padding: 15, marginBottom: 15, elevation: 2 },
+
+    // Exercise Card
+    exerciseCard: { backgroundColor: '#FFF', borderRadius: 20, padding: 15, marginBottom: 15, elevation: 2, shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 4 },
     exerciseHeader: { flexDirection: 'row' },
     exerciseImage: { width: 70, height: 70, borderRadius: 12, backgroundColor: '#F8F9FA' },
     exerciseTitleArea: { flex: 1, marginLeft: 15 },
@@ -196,8 +210,23 @@ const styles = StyleSheet.create({
     statBox: { alignItems: 'center' },
     statLabel: { fontSize: 11, color: '#999', fontWeight: 'bold', marginBottom: 5 },
     statValue: { fontSize: 15, fontWeight: 'bold', color: '#1A1A1A' },
-    footer: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 20, backgroundColor: 'rgba(250,250,250,0.9)' },
-    startBtn: { backgroundColor: '#0056D2', height: 55, borderRadius: 25, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', elevation: 3 },
+
+    // Nút Start bay lơ lửng trên Footer
+    floatingAction: {
+        position: 'absolute',
+        bottom: 90,
+        left: 20,
+        right: 20
+    },
+    startBtn: {
+        backgroundColor: '#0056D2',
+        height: 55,
+        borderRadius: 25,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        elevation: 5
+    },
     startBtnText: { color: '#FFF', fontSize: 18, fontWeight: 'bold', marginLeft: 10 }
 });
 

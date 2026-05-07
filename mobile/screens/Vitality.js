@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import {
     View, Text, StyleSheet, ScrollView, TouchableOpacity,
-    TextInput, StatusBar
+    TextInput, StatusBar, Platform
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import Header from '../components/Header';
+import SafeScreen from '../components/SafeScreen';
+import Footer from '../components/Footer';
 
 const Vitality = () => {
     const navigation = useNavigation();
@@ -46,9 +48,7 @@ const Vitality = () => {
     ];
 
     return (
-        <View style={{ flex: 1, backgroundColor: '#FFF' }}>
-            <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
-
+        <SafeScreen>
             <Header />
 
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
@@ -144,32 +144,9 @@ const Vitality = () => {
                 <View style={{ height: 40 }} />
             </ScrollView>
 
-            {/* --- BOTTOM NAV (FOOTER) --- */}
-            <View style={styles.bottomNav}>
-                <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Home')}>
-                    <MaterialCommunityIcons name="home-outline" size={24} color="#999" />
-                    <Text style={styles.navText}>Home</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('WorkoutDetail')}>
-                    <MaterialCommunityIcons name="dumbbell" size={24} color="#999" />
-                    <Text style={styles.navText}>Workouts</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Meals')}>
-                    <MaterialCommunityIcons name="silverware-fork-knife" size={24} color="#999" />
-                    <Text style={styles.navText}>Meals</Text>
-                </TouchableOpacity>
-
-                {/* Trang hiện tại nên để Active sáng lên cho đẹp nè bà */}
-                <TouchableOpacity style={styles.navItem}>
-                    <View style={styles.activeNavPill}>
-                        <MaterialCommunityIcons name="chart-box" size={24} color="#006B3C" />
-                        <Text style={styles.activeNavText}>Vitality</Text>
-                    </View>
-                </TouchableOpacity>
-            </View>
-        </View>
+            {/* --- BOTTOM NAV --- */}
+            <Footer />
+        </SafeScreen>
     );
 };
 
@@ -225,11 +202,8 @@ const styles = StyleSheet.create({
         borderColor: '#EEE',
         justifyContent: 'space-around',
         alignItems: 'center',
-        paddingBottom: 35,
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
+        paddingBottom: Platform.OS === 'ios' ? 30 : 20,
+        position: '#FFF',
     },
     navItem: {
         alignItems: 'center',

@@ -7,12 +7,13 @@ import {
   Image,
   TouchableOpacity,
   TextInput,
-  SafeAreaView,
   StatusBar
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import Header from '../components/Header'; // Đã gọi đúng component dùng chung
+import Header from '../components/Header';
+import SafeScreen from '../components/SafeScreen';
+import Footer from '../components/Footer';
 
 const Experts = () => {
   const navigation = useNavigation();
@@ -53,17 +54,13 @@ const Experts = () => {
   ];
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
-
-      {/* 1. Header tự quản lý Menu Account, không cần thêm code gì ở đây nữa */}
+    <SafeScreen>
       <Header />
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.container}>
-          {/* 2. Căn chỉnh lại tiêu đề cho thoáng hơn */}
           <Text style={styles.mainTitle}>Find Your Expert</Text>
-          <Text style={styles.subTitle}>Connect with certified specialists to accelerate your journey.</Text>
+          <Text style={styles.subText}>Connect with certified specialists to accelerate your journey.</Text>
 
           {/* Search Bar */}
           <View style={styles.searchContainer}>
@@ -114,7 +111,10 @@ const Experts = () => {
 
                 <TouchableOpacity
                   style={styles.btnFilled}
-                  onPress={() => navigation.navigate('Chat', { expertName: item.name })}
+                  onPress={() => navigation.navigate('Chat', {
+                    expertName: item.name,
+                    expertAvatar: item.avatar
+                  })}
                 >
                   <MaterialCommunityIcons name="chat-outline" size={18} color="#FFF" style={{marginRight: 6}} />
                   <Text style={styles.btnTextFilled}>Chat</Text>
@@ -123,16 +123,18 @@ const Experts = () => {
             </View>
           ))}
         </View>
-        <View style={{ height: 40 }} />
+        <View style={{ height: 100 }} />
       </ScrollView>
-    </SafeAreaView>
+
+      <Footer />
+    </SafeScreen>
   );
 };
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#FFF' },
   container: { padding: 20 },
-  mainTitle: { fontSize: 28, fontWeight: 'bold', color: '#1A1A1A' }, // Giảm size một chút cho thanh thoát
+  mainTitle: { fontSize: 28, fontWeight: 'bold', color: '#1A1A1A' },
   subTitle: { fontSize: 15, color: '#666', marginTop: 8, lineHeight: 22 },
   searchContainer: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#F8F9FA', borderRadius: 12, paddingHorizontal: 15, height: 50, marginTop: 20, borderWidth: 1, borderColor: '#EEE' },
   searchInput: { flex: 1, marginLeft: 10, fontSize: 15, color: '#333' },
@@ -153,7 +155,7 @@ const styles = StyleSheet.create({
   tagRow: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 12, marginBottom: 16 },
   tag: { backgroundColor: '#F5F5F5', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6, marginRight: 8, marginBottom: 6 },
   tagText: { fontSize: 11, color: '#777', fontWeight: '500' },
-  buttonRow: { flexDirection: 'row', gap: 10 }, // Dùng gap cho hiện đại
+  buttonRow: { flexDirection: 'row', gap: 10 },
   btnOutline: { flex: 1, height: 48, borderRadius: 12, borderWidth: 1.5, borderColor: '#006B3C', justifyContent: 'center', alignItems: 'center' },
   btnFilled: { flex: 1, height: 48, borderRadius: 12, backgroundColor: '#006B3C', flexDirection: 'row', justifyContent: 'center', alignItems: 'center' },
   btnTextOutline: { color: '#006B3C', fontWeight: 'bold', fontSize: 16 },

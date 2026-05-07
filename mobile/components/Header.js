@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import {
   View,
   Text,
@@ -11,10 +11,12 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
+import { UserContext } from '../context/UserContext';
 
 const Header = () => {
   const navigation = useNavigation();
   const [menuVisible, setMenuVisible] = useState(false);
+  const { userAvatar } = useContext(UserContext);
 
   return (
     <View style={styles.appHeader}>
@@ -26,12 +28,11 @@ const Header = () => {
       {/* Nhấn vào Avatar là tự mở Modal nội bộ của Header */}
       <TouchableOpacity onPress={() => setMenuVisible(true)}>
         <Image
-          source={{ uri: 'https://i.pravatar.cc/100?u=me' }}
+          source={{ uri: userAvatar }}
           style={styles.userAvatar}
         />
       </TouchableOpacity>
 
-      {/* MODAL MENU - Giờ nó nằm ở đây nên trang nào dùng Header cũng sẽ có nó */}
       <Modal animationType="fade" transparent={true} visible={menuVisible}>
         <TouchableOpacity
           style={styles.modalOverlay}
@@ -43,9 +44,17 @@ const Header = () => {
 
             <TouchableOpacity
               style={styles.menuItem}
+              onPress={() => { setMenuVisible(false); navigation.navigate('ProfileUser'); }}
+            >
+              <MaterialCommunityIcons name="account-circle-outline" size={22} color="#006B3C" />
+              <Text style={styles.menuItemText}>Profile User</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.menuItem}
               onPress={() => { setMenuVisible(false); navigation.navigate('ProfileHealth'); }}
             >
-              <MaterialCommunityIcons name="account-cog" size={22} color="#006B3C" />
+              <MaterialCommunityIcons name="card-account-details-star-outline" size={22} color="#006B3C" />
               <Text style={styles.menuItemText}>Profile Health</Text>
             </TouchableOpacity>
 
@@ -74,23 +83,21 @@ const Header = () => {
 };
 
 const styles = StyleSheet.create({
-  appHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    height: 70,
-    backgroundColor: '#FFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
-    marginTop: Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 5 : 0,
-    zIndex: 10, // Đảm bảo header luôn nằm trên các thành phần khác
-  },
+    appHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: 20,
+        height: 70,
+        backgroundColor: '#FFF',
+        borderBottomWidth: 1,
+        borderBottomColor: '#F0F0F0',
+        zIndex: 10,
+    },
   logoRow: { flexDirection: 'row', alignItems: 'center' },
   logoText: { fontSize: 22, fontWeight: 'bold', color: '#006B3C', marginLeft: 8 },
   userAvatar: { width: 40, height: 40, borderRadius: 20 },
 
-  // Styles cho Modal (bê từ Home sang)
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.3)',
