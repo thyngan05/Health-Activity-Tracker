@@ -18,6 +18,7 @@ import Experts from './screens/Experts';
 import Chat from './screens/Chat';
 import ProfileUser from './screens/ProfileUser';
 import { UserProvider } from './context/UserContext';
+import ExpertProfile from './screens/ExpertProfile';
 
 const Stack = createStackNavigator();
 
@@ -46,6 +47,7 @@ export default function App() {
             <Stack.Screen name="Experts" component={Experts} />
             <Stack.Screen name="Chat" component={Chat} />
             <Stack.Screen name="ProfileUser" component={ProfileUser} />
+            <Stack.Screen name="ExpertProfile" component={ExpertProfile} />
           </Stack.Navigator>
         </NavigationContainer>
     </UserProvider>

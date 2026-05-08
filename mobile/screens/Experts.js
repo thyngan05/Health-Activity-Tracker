@@ -105,7 +105,8 @@ const Experts = () => {
               </View>
 
               <View style={styles.buttonRow}>
-                <TouchableOpacity style={styles.btnOutline}>
+                <TouchableOpacity style={styles.btnOutline}
+                onPress={() => navigation.navigate('ExpertProfile', { expertData: item })}>
                   <Text style={styles.btnTextOutline}>Profile</Text>
                 </TouchableOpacity>
 
