@@ -1,183 +1,193 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Image, TouchableOpacity, SafeAreaView, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  SafeAreaView,
+  Modal,
+  StatusBar
+} from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { GlobalStyles } from '../styles/Styles';
+import Header from '../components/Header';
+import SafeScreen from '../components/SafeScreen';
+import Footer from '../components/Footer';
 
 const Home = () => {
-    const navigation = useNavigation();
-    const route = useRoute();
+  const navigation = useNavigation();
+  const route = useRoute();
 
-    // Biến động để nhảy số nước
-    const [waterConsumed, setWaterConsumed] = useState(0);
+  const [waterConsumed, setWaterConsumed] = useState(0.00);
 
-    // Nhận dữ liệu tổng mới từ trang WaterIntake gửi về
-    useEffect(() => {
-        if (route.params?.updatedWater !== undefined) {
-            setWaterConsumed(route.params.updatedWater);
-            // Xóa param sau khi nhận để tránh bị lặp
-            navigation.setParams({ updatedWater: undefined });
-        }
-    }, [route.params?.updatedWater]);
+  useEffect(() => {
+    if (route.params?.updatedWater !== undefined) {
+      setWaterConsumed(route.params.updatedWater);
+      navigation.setParams({ updatedWater: undefined });
+    }
+  }, [route.params?.updatedWater]);
 
-    const userName = 'Alex';
-    const steps = 0;
-    const stepsGoal = 10000;
-    const calories = 0;
-    const waterGoal = 2.5;
-    const heartRate = '--';
+  return (
+    <SafeScreen>
+      <Header />
 
-    return (
-        <SafeAreaView style={styles.safeArea}>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* --- WELCOME --- */}
+        <View style={styles.welcomeSection}>
+          <Text style={styles.helloText}>Hello, Alex!</Text>
+          <Text style={styles.subText}>Ready to crush your goals today?</Text>
+        </View>
 
-                {/* Header */}
-                <View style={styles.header}>
-                    <View style={styles.logoContainer}>
-                        <MaterialCommunityIcons name="heart-pulse" size={24} color="#006B3C" />
-                        <Text style={styles.logoText}>HealthTrack</Text>
-                    </View>
-                    <Image source={{ uri: 'https://i.pravatar.cc/100?img=11' }} style={styles.avatar} />
-                </View>
-
-                <View style={styles.greetingSection}>
-                    <Text style={styles.helloText}>Hello, {userName}!</Text>
-                    <Text style={styles.subText}>Ready to crush your goals today?</Text>
-                </View>
-
-                {/* Banner Water - Gửi kèm số nước hiện tại */}
-                <TouchableOpacity
-                    style={styles.banner}
-                    onPress={() => navigation.navigate('WaterIntake', { currentHomeWater: waterConsumed })}
-                >
-                    <View style={styles.bannerLeft}>
-                        <MaterialCommunityIcons name="water" size={24} color="#104F34" />
-                        <View style={{ marginLeft: 10 }}>
-                            <Text style={styles.bannerTitle}>Hydration Check</Text>
-                            <Text style={styles.bannerDesc}>Log your water intake now!</Text>
-                        </View>
-                    </View>
-                    <View style={styles.bannerBtn}>
-                        <Text style={styles.bannerBtnText}>Log Water</Text>
-                    </View>
-                </TouchableOpacity>
-
-                <View style={styles.cardMain}>
-                    <View style={styles.circleChart}>
-                        <MaterialCommunityIcons name="walk" size={30} color="#999" />
-                        <Text style={styles.circleText}>{steps}</Text>
-                    </View>
-                    <Text style={styles.statTitle}>Daily Steps</Text>
-                    <Text style={styles.statSub}>{steps} / {stepsGoal} steps goal</Text>
-                </View>
-
-                <View style={styles.gridContainer}>
-                    <View style={styles.gridItem}>
-                        <View style={styles.iconHeader}>
-                            <View style={[styles.iconCircle, { backgroundColor: '#FCE8E6' }]}>
-                                <MaterialCommunityIcons name="fire" size={20} color="#D93025" />
-                            </View>
-                        </View>
-                        <Text style={styles.gridLabel}>Calories Burned</Text>
-                        <Text style={styles.gridValue}>{calories} <Text style={styles.gridUnit}>kcal</Text></Text>
-                    </View>
-
-                    {/* Ô Water Intake - Gửi kèm số nước hiện tại */}
-                    <TouchableOpacity
-                        style={styles.gridItem}
-                        onPress={() => navigation.navigate('WaterIntake', { currentHomeWater: waterConsumed })}
-                    >
-                        <View style={styles.iconHeader}>
-                            <View style={[styles.iconCircle, { backgroundColor: '#E8F0FE' }]}>
-                                <MaterialCommunityIcons name="water" size={20} color="#1967D2" />
-                            </View>
-                        </View>
-                        <Text style={styles.gridLabel}>Water Intake</Text>
-                        <Text style={styles.gridValue}>{waterConsumed.toFixed(2)} <Text style={styles.gridUnit}>/ {waterGoal} L</Text></Text>
-                    </TouchableOpacity>
-
-                    <View style={[styles.gridItem, { width: '100%', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }]}>
-                        <View>
-                            <View style={[styles.iconCircle, { backgroundColor: '#E6F4EA', marginBottom: 10 }]}>
-                                <MaterialCommunityIcons name="heart-pulse" size={20} color="#006B3C" />
-                            </View>
-                            <Text style={styles.gridLabel}>Avg Heart Rate</Text>
-                            <Text style={styles.gridValue}>{heartRate} <Text style={styles.gridUnit}>bpm</Text></Text>
-                        </View>
-                    </View>
-                </View>
-
-                <Text style={styles.sectionTitle}>Up Next</Text>
-                <View style={styles.upNextCard}>
-                    <Image source={{ uri: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1470&auto=format&fit=crop' }} style={styles.upNextImg} />
-                    <View style={styles.cardTag}><Text style={styles.cardTagText}>Cardio</Text></View>
-                    <View style={styles.upNextContent}>
-                        <Text style={styles.upNextTitle}>Morning HIIT Run</Text>
-                        <Text style={styles.upNextDesc}>High intensity intervals to boost your metabolism.</Text>
-                    </View>
-                </View>
-
-                <View style={{ height: 100 }} />
-            </ScrollView>
-
-            {/* Bottom Nav */}
-            <View style={styles.bottomNav}>
-                <TouchableOpacity style={styles.navItem}>
-                    <MaterialCommunityIcons name="home" size={26} color="#006B3C" />
-                    <Text style={[styles.navText, { color: '#006B3C' }]}>Home</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.navItem}>
-                    <MaterialCommunityIcons name="dumbbell" size={26} color="#999" /><Text style={styles.navText}>Workouts</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.navItem}>
-                    <MaterialCommunityIcons name="silverware-fork-knife" size={26} color="#999" /><Text style={styles.navText}>Meals</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.navItem}>
-                    <MaterialCommunityIcons name="chart-line" size={26} color="#999" /><Text style={styles.navText}>Vitality</Text>
-                </TouchableOpacity>
+        {/* --- HYDRATION BANNER --- */}
+        <TouchableOpacity
+          style={styles.hydrationBanner}
+          onPress={() => navigation.navigate('WaterIntake', { currentHomeWater: waterConsumed })}
+        >
+          <View style={styles.bannerLeft}>
+            <MaterialCommunityIcons name="water-check" size={28} color="#FFF" />
+            <View style={styles.bannerTextContainer}>
+              <Text style={styles.bannerTitle}>Hydration Check</Text>
+              <Text style={styles.bannerDesc}>Track your water intake now to stay hydrated!</Text>
             </View>
-        </SafeAreaView>
-    );
+          </View>
+          <View style={styles.logWaterBtnInline}>
+            <Text style={styles.logWaterBtnText}>Log Water</Text>
+          </View>
+        </TouchableOpacity>
+
+        {/* --- STAT CARDS --- */}
+        <View style={styles.card}>
+          <View style={styles.stepsContainer}>
+            <View style={[styles.stepsCircle, { borderTopColor: '#E9ECEF' }]}>
+              <MaterialCommunityIcons name="walk" size={28} color="#999" />
+              <Text style={styles.stepsValue}>0</Text>
+            </View>
+          </View>
+          <Text style={styles.cardTitleCentred}>Daily Steps</Text>
+          <Text style={styles.cardDescCentred}>0 / 10,000 steps goal</Text>
+          <View style={styles.badgeRow}>
+            <View style={[styles.badgeActive, { backgroundColor: '#F1F3F5' }]}>
+              <Text style={[styles.badgeTextActive, { color: '#999' }]}>Inactive</Text>
+            </View>
+          </View>
+        </View>
+
+        <TouchableOpacity
+          style={[styles.card, styles.rowBetween]}
+          onPress={() => navigation.navigate('Reminders')}
+        >
+          <View style={styles.iconDescRow}>
+            <View style={[styles.iconBg, { backgroundColor: '#E0F2FE' }]}>
+              <MaterialCommunityIcons name="bell-outline" size={20} color="#3B82F6" />
+            </View>
+            <View>
+              <Text style={styles.statLabel}>Reminders</Text>
+              <Text style={styles.statValue}>Set daily goals</Text>
+            </View>
+          </View>
+          <MaterialCommunityIcons name="chevron-right" size={20} color="#CCC" />
+        </TouchableOpacity>
+
+        <View style={[styles.card, styles.rowBetween]}>
+          <View style={styles.iconDescRow}>
+            <View style={[styles.iconBg, { backgroundColor: '#F1F3F5' }]}>
+              <MaterialCommunityIcons name="fire" size={20} color="#999" />
+            </View>
+            <View>
+              <Text style={styles.statLabel}>Calories Burned</Text>
+              <Text style={styles.statValue}>0 <Text style={styles.statUnit}>kcal</Text></Text>
+            </View>
+          </View>
+          <Text style={[styles.percentBadge, { color: '#999', backgroundColor: '#F1F3F5' }]}>0%</Text>
+        </View>
+
+        <TouchableOpacity
+          style={[styles.card, styles.rowBetween]}
+          onPress={() => navigation.navigate('WaterIntake', { currentHomeWater: waterConsumed })}
+        >
+          <View style={styles.iconDescRow}>
+            <View style={[styles.iconBg, { backgroundColor: '#E3F2FD' }]}>
+              <MaterialCommunityIcons name="water" size={20} color="#1976D2" />
+            </View>
+            <View>
+              <Text style={styles.statLabel}>Water Intake</Text>
+              <Text style={styles.statValue}>
+                {waterConsumed.toFixed(2)} <Text style={styles.statUnit}>/ 2.5 L</Text>
+              </Text>
+            </View>
+          </View>
+          <MaterialCommunityIcons name="chevron-right" size={20} color="#CCC" />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.card, styles.rowBetween]}
+          onPress={() => navigation.navigate('Experts')}
+        >
+          <View style={styles.iconDescRow}>
+            <View style={[styles.iconBg, { backgroundColor: '#E6F4EA' }]}>
+              <MaterialCommunityIcons name="account-search-outline" size={22} color="#006B3C" />
+            </View>
+            <View>
+              <Text style={styles.statLabel}>Find Experts</Text>
+              <Text style={styles.statValue}>Connect with professionals</Text>
+            </View>
+          </View>
+          <MaterialCommunityIcons name="chevron-right" size={20} color="#CCC" />
+        </TouchableOpacity>
+
+        <View style={{ height: 100 }} />
+      </ScrollView>
+
+      {/* --- BOTTOM NAV --- */}
+      <Footer />
+    </SafeScreen>
+  );
 };
 
 const styles = StyleSheet.create({
-    safeArea: { flex: 1, backgroundColor: '#F8F9FA' },
-    scrollContent: { padding: 20, paddingTop: Platform.OS === 'android' ? 40 : 20 },
-    header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-    logoContainer: { flexDirection: 'row', alignItems: 'center' },
-    logoText: { fontSize: 18, fontWeight: 'bold', color: '#006B3C', marginLeft: 5 },
-    avatar: { width: 40, height: 40, borderRadius: 20 },
-    greetingSection: { marginBottom: 20 },
-    helloText: { fontSize: 28, fontWeight: 'bold', color: '#1A1A1A' },
-    subText: { fontSize: 14, color: '#666', marginTop: 5 },
-    banner: { backgroundColor: '#22C55E', borderRadius: 16, padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-    bannerLeft: { flexDirection: 'row', alignItems: 'center', flex: 1 },
-    bannerTitle: { color: '#104F34', fontWeight: 'bold', fontSize: 14 },
-    bannerDesc: { color: '#104F34', fontSize: 12, marginTop: 4 },
-    bannerBtn: { backgroundColor: '#104F34', paddingVertical: 8, paddingHorizontal: 15, borderRadius: 8 },
-    bannerBtnText: { color: '#FFF', fontWeight: 'bold', fontSize: 12 },
-    cardMain: { backgroundColor: '#FFF', borderRadius: 24, padding: 24, alignItems: 'center', marginBottom: 15, elevation: 2 },
-    circleChart: { width: 120, height: 120, borderRadius: 60, borderWidth: 8, borderColor: '#EEE', alignItems: 'center', justifyContent: 'center', marginBottom: 15 },
-    circleText: { fontSize: 24, fontWeight: 'bold', color: '#999', marginTop: 5 },
-    statTitle: { fontSize: 20, fontWeight: 'bold', color: '#1A1A1A' },
-    statSub: { fontSize: 14, color: '#666', marginTop: 5, marginBottom: 15 },
-    gridContainer: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 20 },
-    gridItem: { backgroundColor: '#FFF', width: '48%', borderRadius: 20, padding: 20, marginBottom: 15, elevation: 2 },
-    iconHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 },
-    iconCircle: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-    gridLabel: { fontSize: 13, color: '#666', marginBottom: 5 },
-    gridValue: { fontSize: 22, fontWeight: 'bold', color: '#1A1A1A' },
-    gridUnit: { fontSize: 14, fontWeight: 'normal', color: '#666' },
-    sectionTitle: { fontSize: 22, fontWeight: 'bold', color: '#1A1A1A', marginBottom: 15 },
-    upNextCard: { backgroundColor: '#FFF', borderRadius: 20, overflow: 'hidden', elevation: 2 },
-    upNextImg: { width: '100%', height: 150 },
-    cardTag: { position: 'absolute', top: 15, left: 15, backgroundColor: '#1967D2', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
-    cardTagText: { color: '#FFF', fontSize: 12, fontWeight: 'bold' },
-    upNextContent: { padding: 20 },
-    upNextTitle: { fontSize: 18, fontWeight: 'bold', color: '#1A1A1A' },
-    upNextDesc: { fontSize: 14, color: '#666', marginTop: 8 },
-    bottomNav: { flexDirection: 'row', backgroundColor: '#FFF', paddingVertical: 15, borderTopWidth: 1, borderColor: '#EEE', justifyContent: 'space-around', paddingBottom: Platform.OS === 'ios' ? 30 : 15 },
-    navItem: { alignItems: 'center' },
-    navText: { fontSize: 10, marginTop: 4, color: '#999' }
+  scrollContent: { padding: 20, backgroundColor: '#FAFAFA' },
+  welcomeSection: { marginBottom: 20 },
+  helloText: { fontSize: 26, fontWeight: 'bold' },
+  subText: { fontSize: 14, color: '#666', marginTop: 4 },
+  hydrationBanner: { backgroundColor: '#2CCB70', borderRadius: 16, padding: 15, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
+  bannerLeft: { flexDirection: 'row', alignItems: 'center', flex: 1 },
+  bannerTextContainer: { marginLeft: 12, flex: 1 },
+  bannerTitle: { color: '#FFF', fontWeight: 'bold', fontSize: 15 },
+  bannerDesc: { color: '#FFF', fontSize: 12, marginTop: 2 },
+  logWaterBtnInline: { backgroundColor: '#00561B', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  logWaterBtnText: { color: '#FFF', fontWeight: 'bold', fontSize: 12 },
+  card: { backgroundColor: '#FFF', borderRadius: 20, padding: 20, marginBottom: 15, elevation: 2, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.1, shadowRadius: 2 },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  iconDescRow: { flexDirection: 'row', alignItems: 'center' },
+  iconBg: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginRight: 15 },
+  stepsContainer: { alignItems: 'center', marginVertical: 15 },
+  stepsCircle: { width: 110, height: 110, borderRadius: 55, borderWidth: 8, borderColor: '#F1F3F5', alignItems: 'center', justifyContent: 'center' },
+  stepsValue: { fontSize: 22, fontWeight: 'bold', color: '#1A1A1A' },
+  cardTitleCentred: { fontSize: 18, fontWeight: 'bold', textAlign: 'center' },
+  cardDescCentred: { fontSize: 13, color: '#666', textAlign: 'center', marginTop: 5, marginBottom: 15 },
+  badgeRow: { flexDirection: 'row', justifyContent: 'center' },
+  badgeActive: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 12 },
+  badgeTextActive: { fontSize: 12, fontWeight: 'bold' },
+  statLabel: { fontSize: 13, color: '#666' },
+  statValue: { fontSize: 16, fontWeight: 'bold', color: '#1A1A1A' },
+  statUnit: { fontSize: 13, fontWeight: 'normal', color: '#999' },
+  percentBadge: { fontWeight: 'bold', fontSize: 12, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.3)', justifyContent: 'flex-start', alignItems: 'flex-end', paddingTop: 80, paddingRight: 20 },
+  menuContent: { width: 220, backgroundColor: '#FFF', borderRadius: 12, padding: 15, elevation: 5 },
+  menuTitle: { fontSize: 12, fontWeight: 'bold', color: '#999', marginBottom: 10, textTransform: 'uppercase' },
+  menuItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12 },
+  menuItemText: { fontSize: 15, marginLeft: 12, color: '#333' },
+  menuDivider: { height: 1, backgroundColor: '#EEE', marginVertical: 8 },
+  bottomNav: { flexDirection: 'row', backgroundColor: '#FFF', paddingVertical: 12, borderTopWidth: 1, borderColor: '#EEE', justifyContent: 'space-around' },
+  navItem: { alignItems: 'center', flex: 1 },
+  activeNavPill: { backgroundColor: '#E6F4EA', paddingHorizontal: 15, paddingVertical: 6, borderRadius: 20, flexDirection: 'row', alignItems: 'center' },
+  activeNavText: { color: '#006B3C', fontWeight: 'bold', marginLeft: 5, fontSize: 12 },
+  navText: { fontSize: 10, color: '#999', marginTop: 4 }
 });
 
 export default Home;

@@ -5,7 +5,9 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { GlobalStyles } from '../styles/Styles';
 
+// Sửa lại chỗ (amount) thành () vì component không nhận props này trực tiếp ở đây
 const WaterIntake = () => {
     const navigation = useNavigation();
     const route = useRoute();
@@ -24,12 +26,14 @@ const WaterIntake = () => {
     ];
 
     const addWater = (amount) => {
+        // Giữ nguyên 2 chữ số thập phân để không bị mất 0.25 thành 0.3
         setCurrentWater(prev => parseFloat((prev + amount).toFixed(2)));
     };
 
     const handleCustomAdd = () => {
         const amount = parseFloat(customAmount);
         if (!isNaN(amount) && amount > 0) {
+            // Chuyển ml sang L và cộng dồn
             addWater(amount / 1000);
             setCustomAmount('');
             Keyboard.dismiss();
@@ -38,12 +42,16 @@ const WaterIntake = () => {
 
     const handleFinalAdd = () => {
         // Gửi con số TỔNG mới nhất về Home
-        navigation.navigate('Home', { updatedWater: currentWater });
+        navigation.navigate({
+        name: 'Home',
+        params: { updatedWater: currentWater },
+        merge: true,
+        });
     };
 
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <SafeAreaView style={styles.container}>
+            <SafeAreaView style={GlobalStyles.safeArea}>
                 <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
 
                     <View style={styles.header}>
@@ -58,6 +66,7 @@ const WaterIntake = () => {
                         <View style={styles.progressContainer}>
                             <View style={styles.waterCircle}>
                                 <MaterialCommunityIcons name="water" size={60} color="#1967D2" />
+                                {/* Hiển thị 2 chữ số thập phân để hiện đúng 0.25L */}
                                 <Text style={styles.waterValue}>{currentWater.toFixed(2)}</Text>
                                 <Text style={styles.waterUnit}>Liters</Text>
                             </View>
@@ -106,7 +115,6 @@ const WaterIntake = () => {
 };
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#F8F9FA' },
     header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20 },
     headerTitle: { fontSize: 20, fontWeight: 'bold', color: '#1A1A1A' },
     content: { flex: 1, paddingHorizontal: 20 },
