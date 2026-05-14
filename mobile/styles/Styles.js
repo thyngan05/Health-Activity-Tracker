@@ -1,7 +1,7 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, Platform, StatusBar } from "react-native";
 
 
-export default StyleSheet.create({
+const GlobalStyles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#F8F9FA'
@@ -33,5 +33,14 @@ export default StyleSheet.create({
         width: 80,
         height: 80,
         borderRadius: 40
+    },
+
+    safeArea: {
+        flex: 1,
+        backgroundColor: '#F8F9FA', // Màu nền chung của app
+        paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0
     }
 });
+// 2. BÍ QUYẾT LÀ ĐÂY: Xuất ra bằng cả 2 cách luôn!
+export { GlobalStyles };      // Cho mấy trang mới xài kiểu có ngoặc nhọn { GlobalStyles }
+export default GlobalStyles;  // Cho mấy trang cũ xài kiểu không ngoặc nhọn

@@ -99,7 +99,7 @@ const Login = () => {
 
                                         <View style={styles.actionSection}>
                                             <TouchableOpacity style={Styles.button}
-                                            onPress={() => navigation.navigate('Home')}>
+                                            onPress={() => navigation.replace('Home')}>
                                                 <Text style={Styles.buttonText}>Sign In</Text>
                                             </TouchableOpacity>
                                         </View>
