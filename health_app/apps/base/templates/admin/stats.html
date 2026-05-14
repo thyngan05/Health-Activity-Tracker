@@ -1,0 +1,71 @@
+{% extends 'admin/base_site.html' %}
+{% block content %}
+<h1>Thống kê hệ thống</h1>
+
+<div style="display:flex; gap:16px; flex-wrap:wrap; margin:20px 0;">
+  <div style="background:#417690; color:#fff; padding:20px 30px; border-radius:8px; text-align:center; min-width:140px;">
+    <div style="font-size:36px; font-weight:bold;">{{ total_users }}</div>
+    <div style="margin-top:6px;">Người dùng</div>
+  </div>
+  <div style="background:#2e7d32; color:#fff; padding:20px 30px; border-radius:8px; text-align:center; min-width:140px;">
+    <div style="font-size:36px; font-weight:bold;">{{ total_experts }}</div>
+    <div style="margin-top:6px;">Chuyên gia</div>
+  </div>
+  <div style="background:#6a1e70; color:#fff; padding:20px 30px; border-radius:8px; text-align:center; min-width:140px;">
+    <div style="font-size:36px; font-weight:bold;">{{ total_connections }}</div>
+    <div style="margin-top:6px;">Kết nối đang hoạt động</div>
+  </div>
+  <div style="background:#e65100; color:#fff; padding:20px 30px; border-radius:8px; text-align:center; min-width:140px;">
+    <div style="font-size:36px; font-weight:bold;">{{ total_sessions }}</div>
+    <div style="margin-top:6px;">Buổi tập hoàn thành</div>
+  </div>
+  <div style="background:#00695c; color:#fff; padding:20px 30px; border-radius:8px; text-align:center; min-width:140px;">
+    <div style="font-size:36px; font-weight:bold;">{{ total_reports }}</div>
+    <div style="margin-top:6px;">Báo cáo sức khỏe</div>
+  </div>
+</div>
+
+<div style="display:flex; gap:24px; flex-wrap:wrap; margin-top:30px;">
+  <div style="flex:1; min-width:320px; background:#fff; padding:20px; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,.1);">
+    <h2 style="margin-top:0;">Người dùng đăng ký (6 tháng gần nhất)</h2>
+    <canvas id="userChart"></canvas>
+  </div>
+  <div style="flex:1; min-width:320px; background:#fff; padding:20px; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,.1);">
+    <h2 style="margin-top:0;">Buổi tập hoàn thành (6 tháng gần nhất)</h2>
+    <canvas id="sessionChart"></canvas>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  new Chart(document.getElementById('userChart'), {
+    type: 'bar',
+    data: {
+      labels: [{% for l in user_labels %}'{{ l }}',{% endfor %}],
+      datasets: [{
+        label: 'Người dùng mới',
+        data: [{% for c in user_counts %}{{ c }},{% endfor %}],
+        backgroundColor: 'rgba(65, 118, 144, 0.7)',
+        borderColor: '#417690',
+        borderWidth: 1,
+      }]
+    },
+    options: { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+  });
+
+  new Chart(document.getElementById('sessionChart'), {
+    type: 'bar',
+    data: {
+      labels: [{% for l in session_labels %}'{{ l }}',{% endfor %}],
+      datasets: [{
+        label: 'Buổi tập',
+        data: [{% for c in session_counts %}{{ c }},{% endfor %}],
+        backgroundColor: 'rgba(230, 81, 0, 0.7)',
+        borderColor: '#e65100',
+        borderWidth: 1,
+      }]
+    },
+    options: { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+  });
+</script>
+{% endblock %}

@@ -3,6 +3,7 @@ from django.urls import include, path, re_path
 from drf_yasg.views import get_schema_view
 from drf_yasg import openapi
 from rest_framework import permissions
+from apps.base.admin import my_admin_site
 
 schema_view = get_schema_view(
     openapi.Info(
@@ -17,7 +18,7 @@ schema_view = get_schema_view(
 )
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('admin/', my_admin_site.urls),
     path('o/', include('oauth2_provider.urls', namespace='oauth2_provider')),
     path('accounts/', include('apps.accounts.urls')),
     path('workouts/', include('apps.workout.urls')),
