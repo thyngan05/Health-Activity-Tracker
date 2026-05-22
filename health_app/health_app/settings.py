@@ -6,7 +6,9 @@ SECRET_KEY = 'django-insecure-change-me'
 
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['192.168.100.196', '192.168.100.223', 'localhost', '127.0.0.1']
+
+
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -37,6 +39,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
+    'apps.accounts.middleware.OAuth2CredentialMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -101,12 +104,21 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
+
+EMAIL_BACKEND       = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST          = 'smtp.gmail.com'
+EMAIL_PORT          = 587
+EMAIL_USE_TLS       = True
+EMAIL_HOST_USER     = 'Nhutoan30@gmail.com'
+EMAIL_HOST_PASSWORD = 'cqza wjav yhfq qrqm'
+DEFAULT_FROM_EMAIL  = 'HealthTrack <Nhutoan30@gmail.com>'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10MB
 CKEDITOR_UPLOAD_PATH = 'uploads/'
 AUTH_USER_MODEL = 'accounts.User'
 
 
-
+#app passwords = 'cqza wjav yhfq qrqm'
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'oauth2_provider.contrib.rest_framework.OAuth2Authentication',
@@ -119,6 +131,7 @@ REST_FRAMEWORK = {
 }
 
 OAUTH2_PROVIDER = {
+    'OAUTH2_BACKEND_CLASS': 'oauth2_provider.oauth2_backends.JSONOAuthLibCore',
     'ACCESS_TOKEN_EXPIRE_SECONDS': 3600,
     'REFRESH_TOKEN_EXPIRE_SECONDS': 86400 * 7,
     'SCOPES': {

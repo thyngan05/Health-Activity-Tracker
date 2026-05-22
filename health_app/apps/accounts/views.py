@@ -1,11 +1,73 @@
+import random
+from django.core.cache import cache
+from django.core.mail import send_mail
+from django.conf import settings as django_settings
 from rest_framework import viewsets, generics, status, parsers, permissions
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.views import APIView
 from .models import User, ExpertProfile, UserExpertConnection
 from . import serializers
 from .perms import IsExpert
 
-class UserViewSet(viewsets.ViewSet, generics.ListAPIView, generics.CreateAPIView):
+class ForgotPasswordView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        s = serializers.ForgotPasswordSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        email = s.validated_data['email']
+
+        try:
+            User.objects.get(email=email, is_active=True)
+        except User.DoesNotExist:
+            return Response({'error': 'Email không tồn tại trong hệ thống.'}, status=status.HTTP_404_NOT_FOUND)
+
+        otp = str(random.randint(100000, 999999))
+        cache.set(f'password_reset_otp:{email}', otp, timeout=600)
+
+        send_mail(
+            subject='[HealthTrack] Mã xác thực đặt lại mật khẩu',
+            message=f'Mã OTP của bạn là: {otp}\nMã có hiệu lực trong 10 phút. Không chia sẻ mã này với ai.',
+            from_email=django_settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[email],
+            fail_silently=False,
+        )
+        return Response({'message': 'OTP đã được gửi đến email của bạn.'}, status=status.HTTP_200_OK)
+
+
+class ResetPasswordView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        s = serializers.ResetPasswordSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        email = s.validated_data['email']
+        otp = s.validated_data['otp']
+        new_password = s.validated_data['new_password']
+
+        stored_otp = cache.get(f'password_reset_otp:{email}')
+        if not stored_otp or stored_otp != otp:
+            return Response({'error': 'Mã OTP không hợp lệ hoặc đã hết hạn.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            user = User.objects.get(email=email, is_active=True)
+        except User.DoesNotExist:
+            return Response({'error': 'Email không tồn tại.'}, status=status.HTTP_404_NOT_FOUND)
+
+        user.set_password(new_password)
+        user.save()
+        cache.delete(f'password_reset_otp:{email}')
+        return Response({'message': 'Đặt lại mật khẩu thành công.'}, status=status.HTTP_200_OK)
+
+
+class RegisterView(generics.CreateAPIView):
+    serializer_class = serializers.UserSerializer
+    permission_classes = [permissions.AllowAny]
+    parser_classes = [parsers.MultiPartParser]
+
+
+class UserViewSet(viewsets.ViewSet, generics.ListAPIView):
     queryset = User.objects.filter(is_active=True)
     serializer_class = serializers.UserSerializer
     parser_classes = [parsers.MultiPartParser]
@@ -13,12 +75,9 @@ class UserViewSet(viewsets.ViewSet, generics.ListAPIView, generics.CreateAPIView
     def get_permissions(self):
         if self.action == 'list':
             return [permissions.IsAdminUser()]
-        if self.action == 'create':
-            return [permissions.AllowAny()]
         return [permissions.IsAuthenticated()]
 
-    @action(methods=['get', 'patch'], url_path='current-user', detail=False,
-            permission_classes=[permissions.IsAuthenticated])
+    @action(methods=['get', 'patch'], url_path='current-user', detail=False)
     def current_user(self, request):
         u = request.user
         if request.method == 'PATCH':

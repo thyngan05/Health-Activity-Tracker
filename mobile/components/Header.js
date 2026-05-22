@@ -11,12 +11,12 @@ import {
 } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { UserContext } from '../context/UserContext';
+import { MyUserContext } from '../configs/Contexts';
 
 const Header = () => {
   const navigation = useNavigation();
   const [menuVisible, setMenuVisible] = useState(false);
-  const { userAvatar } = useContext(UserContext);
+  const [{ userAvatar }, dispatch] = useContext(MyUserContext);
 
   return (
     <View style={styles.appHeader}>
@@ -44,7 +44,7 @@ const Header = () => {
 
             <TouchableOpacity
               style={styles.menuItem}
-              onPress={() => { setMenuVisible(false); navigation.navigate('ProfileUser'); }}
+              onPress={() => { setMenuVisible(false); navigation.navigate('ProfileTab'); }}
             >
               <MaterialCommunityIcons name="account-circle-outline" size={22} color="#006B3C" />
               <Text style={styles.menuItemText}>Profile User</Text>
@@ -52,7 +52,7 @@ const Header = () => {
 
             <TouchableOpacity
               style={styles.menuItem}
-              onPress={() => { setMenuVisible(false); navigation.navigate('ProfileHealth'); }}
+              onPress={() => { setMenuVisible(false); navigation.navigate('HomeTab', { screen: 'ProfileHealth' }); }}
             >
               <MaterialCommunityIcons name="card-account-details-star-outline" size={22} color="#006B3C" />
               <Text style={styles.menuItemText}>Profile Health</Text>
@@ -60,7 +60,7 @@ const Header = () => {
 
             <TouchableOpacity
               style={styles.menuItem}
-              onPress={() => { setMenuVisible(false); navigation.navigate('HealthHistory'); }}
+              onPress={() => { setMenuVisible(false); navigation.navigate('HomeTab', { screen: 'HealthHistory' }); }}
             >
               <MaterialCommunityIcons name="history" size={22} color="#006B3C" />
               <Text style={styles.menuItemText}>Activity History</Text>
@@ -70,7 +70,7 @@ const Header = () => {
 
             <TouchableOpacity
               style={styles.menuItem}
-              onPress={() => { setMenuVisible(false); navigation.navigate('Login'); }}
+              onPress={() => { setMenuVisible(false); dispatch({ type: 'LOGOUT' }); }}
             >
               <MaterialCommunityIcons name="logout" size={22} color="#D93025" />
               <Text style={[styles.menuItemText, { color: '#D93025' }]}>Logout</Text>
