@@ -1,55 +1,136 @@
-import { CardStyleInterpolators } from '@react-navigation/stack';
-import React from 'react';
+import React, { useContext, useReducer } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
+import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-import Splash from './screens/Splash';
-import Login from './screens/Login';
-import Register from './screens/Register';
-import Home from './screens/Home';
-import WaterIntake from './screens/WaterIntake';
-import ProfileHealth from './screens/ProfileHealth';
-import HealthHistory from './screens/HealthHistory';
-import WorkoutDetail from './screens/WorkoutDetail';
-import Meals from './screens/Meals';
-import Vitality from './screens/Vitality';
-import Reminders from './screens/Reminders';
-import Experts from './screens/Experts';
-import Chat from './screens/Chat';
-import ProfileUser from './screens/ProfileUser';
-import { UserProvider } from './context/UserContext';
-import ExpertProfile from './screens/ExpertProfile';
+import { MyUserProvider, MyUserContext } from './configs/Contexts';
+
+import Splash          from './screens/User/Splash';
+import Login           from './screens/User/Login';
+import Register        from './screens/User/Register';
+import ForgotPassword  from './screens/User/ForgotPassword';
+import Home          from './screens/Home/Home';
+import WaterIntake   from './screens/Health/WaterIntake';
+import ProfileHealth from './screens/Health/ProfileHealth';
+import HealthHistory from './screens/Health/HealthHistory';
+import WorkoutDetail from './screens/Workout/WorkoutDetail';
+import Meals         from './screens/Nutrition/Meals';
+import Vitality      from './screens/Journal/Vitality';
+import Reminders     from './screens/Reminder/Reminders';
+import Experts       from './screens/Expert/Experts';
+import ExpertProfile from './screens/Expert/ExpertProfile';
+import Chat          from './screens/Expert/Chat';
+import ProfileUser   from './screens/Profile/ProfileUser';
 
 const Stack = createStackNavigator();
+const Tab   = createBottomTabNavigator();
+
+const ACTIVE_COLOR   = '#006B3C';
+const INACTIVE_COLOR = '#999';
+const stackOptions   = {
+  headerShown: false,
+  cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS,
+};
+
+const AuthStack = () => (
+  <Stack.Navigator screenOptions={stackOptions} initialRouteName="Splash">
+    <Stack.Screen name="Splash"          component={Splash} />
+    <Stack.Screen name="Login"           component={Login} />
+    <Stack.Screen name="Register"        component={Register} />
+    <Stack.Screen name="ForgotPassword"  component={ForgotPassword} />
+  </Stack.Navigator>
+);
+
+const HomeStack = () => (
+  <Stack.Navigator screenOptions={stackOptions}>
+    <Stack.Screen name="Home"          component={Home} />
+    <Stack.Screen name="WaterIntake"   component={WaterIntake} />
+    <Stack.Screen name="ProfileHealth" component={ProfileHealth} />
+    <Stack.Screen name="HealthHistory" component={HealthHistory} />
+    <Stack.Screen name="Reminders"     component={Reminders} />
+    <Stack.Screen name="Experts"       component={Experts} />
+    <Stack.Screen name="ExpertProfile" component={ExpertProfile} />
+    <Stack.Screen name="Chat"          component={Chat} />
+  </Stack.Navigator>
+);
+
+const WorkoutStack = () => (
+  <Stack.Navigator screenOptions={stackOptions}>
+    <Stack.Screen name="WorkoutDetail" component={WorkoutDetail} />
+  </Stack.Navigator>
+);
+
+const NutritionStack = () => (
+  <Stack.Navigator screenOptions={stackOptions}>
+    <Stack.Screen name="Meals" component={Meals} />
+  </Stack.Navigator>
+);
+
+const VitalityStack = () => (
+  <Stack.Navigator screenOptions={stackOptions}>
+    <Stack.Screen name="Vitality" component={Vitality} />
+  </Stack.Navigator>
+);
+
+const ProfileStack = () => (
+  <Stack.Navigator screenOptions={stackOptions}>
+    <Stack.Screen name="ProfileUser" component={ProfileUser} />
+  </Stack.Navigator>
+);
+
+const tabIcon = (name) => ({ color, size }) => (
+  <MaterialCommunityIcons name={name} size={size} color={color} />
+);
+
+const UserTabs = () => (
+  <Tab.Navigator
+    screenOptions={{
+      headerShown: false,
+      tabBarActiveTintColor: ACTIVE_COLOR,
+      tabBarInactiveTintColor: INACTIVE_COLOR,
+      tabBarStyle: { paddingBottom: 5, height: 60 },
+    }}
+  >
+    <Tab.Screen
+      name="HomeTab"
+      component={HomeStack}
+      options={{ title: 'Home', tabBarIcon: tabIcon('home') }}
+    />
+    <Tab.Screen
+      name="WorkoutTab"
+      component={WorkoutStack}
+      options={{ title: 'Workouts', tabBarIcon: tabIcon('dumbbell') }}
+    />
+    <Tab.Screen
+      name="NutritionTab"
+      component={NutritionStack}
+      options={{ title: 'Meals', tabBarIcon: tabIcon('silverware-fork-knife') }}
+    />
+    <Tab.Screen
+      name="VitalityTab"
+      component={VitalityStack}
+      options={{ title: 'Vitality', tabBarIcon: tabIcon('chart-box') }}
+    />
+    <Tab.Screen
+      name="ProfileTab"
+      component={ProfileStack}
+      options={{ title: 'Profile', tabBarIcon: tabIcon('account') }}
+    />
+  </Tab.Navigator>
+);
+
+const RootNavigator = () => {
+  const [{ token }] = useContext(MyUserContext);
+  return token ? <UserTabs /> : <AuthStack />;
+};
 
 export default function App() {
   return (
-    <UserProvider>
-        <NavigationContainer>
-          <Stack.Navigator
-            initialRouteName="Splash"
-            screenOptions={{
-              headerShown: false,
-              cardStyleInterpolator: CardStyleInterpolators.forHorizontalIOS
-            }}
-          >
-            <Stack.Screen name="Splash" component={Splash} />
-            <Stack.Screen name="Login" component={Login} />
-            <Stack.Screen name="Register" component={Register} />
-            <Stack.Screen name="Home" component={Home} />
-            <Stack.Screen name="WaterIntake" component={WaterIntake} />
-            <Stack.Screen name="ProfileHealth" component={ProfileHealth} />
-            <Stack.Screen name="HealthHistory" component={HealthHistory} />
-            <Stack.Screen name="WorkoutDetail" component={WorkoutDetail} />
-            <Stack.Screen name="Meals" component={Meals} />
-            <Stack.Screen name="Vitality" component={Vitality} />
-            <Stack.Screen name="Reminders" component={Reminders} />
-            <Stack.Screen name="Experts" component={Experts} />
-            <Stack.Screen name="Chat" component={Chat} />
-            <Stack.Screen name="ProfileUser" component={ProfileUser} />
-            <Stack.Screen name="ExpertProfile" component={ExpertProfile} />
-          </Stack.Navigator>
-        </NavigationContainer>
-    </UserProvider>
+    <MyUserProvider>
+      <NavigationContainer>
+        <RootNavigator />
+      </NavigationContainer>
+    </MyUserProvider>
   );
 }

@@ -47,13 +47,22 @@ class UserChangePasswordSerializer(serializers.Serializer):
 #================================================EXPERT=============================================================
        
 class ExpertProfileSerializer(serializers.ModelSerializer):
-     class Meta:
-         model = ExpertProfile
-         fields = ['id', 'user', 'specialty', 'rating', 'is_available']
-         extra_kwargs = {
-             'rating': {'read_only': True},
-             'user': {'read_only': True},
-         }
+    class Meta:
+        model = ExpertProfile
+        fields = ['id', 'user', 'specialty', 'bio', 'years_experience', 'rating', 'is_available']
+        extra_kwargs = {
+            'rating': {'read_only': True},
+            'user': {'read_only': True},
+        }
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['user'] = {
+            'id': instance.user.id,
+            'full_name': instance.user.full_name or instance.user.username,
+            'avatar': instance.user.avatar.url if instance.user.avatar else None,
+        }
+        return data
          
 class ExpertProfileDetailSerializer(ExpertProfileSerializer):
     class Meta:
@@ -113,13 +122,24 @@ class UserExpertConnectionSerializer(serializers.ModelSerializer):
         return data
         
     
+class ForgotPasswordSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class ResetPasswordSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    otp = serializers.CharField(max_length=6, min_length=6)
+    new_password = serializers.CharField(min_length=6, write_only=True)
+
+
 class ChatMessageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ChatMessage
-        fields = ['id','connection','sender','content','msg_type','is_read']
+        fields = ['id', 'connection', 'sender', 'content', 'msg_type', 'is_read', 'created_date']
         extra_kwargs = {
             'connection': {'read_only': True},
             'sender': {'read_only': True},
+            'created_date': {'read_only': True},
         }
           
   
