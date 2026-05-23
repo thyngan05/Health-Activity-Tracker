@@ -1,0 +1,185 @@
+import React, { useState, useEffect, useContext } from 'react';
+import { View, Text } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { Card, Button, Avatar, Chip, ActivityIndicator } from 'react-native-paper';
+import { useNavigation } from '@react-navigation/native';
+import Header from '../../components/Header';
+import SafeScreen from '../../components/SafeScreen';
+import useHideOnScroll from '../../hooks/useHideOnScroll';
+import { authApis, endpoints } from '../../configs/Apis';
+import { MyUserContext } from '../../configs/Contexts';
+
+const ExpertDashboard = () => {
+    const navigation = useNavigation();
+    const [{ token }] = useContext(MyUserContext);
+    const { headerStyle, onScroll } = useHideOnScroll();
+    const [connections, setConnections] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [updating, setUpdating] = useState(null);
+
+    const loadConnections = async () => {
+        setLoading(true);
+        try {
+            const res = await authApis(token).get(endpoints['connections']);
+            setConnections(res.data.results || res.data);
+        } catch (ex) { console.error(ex); }
+        finally { setLoading(false); }
+    };
+
+    useEffect(() => { loadConnections(); }, []);
+
+    const updateStatus = async (connId, newStatus) => {
+        setUpdating(connId + newStatus);
+        try {
+            await authApis(token).patch(endpoints['connection_detail'](connId), { status: newStatus });
+            setConnections(prev =>
+                newStatus === 'ended'
+                    ? prev.filter(c => c.id !== connId)
+                    : prev.map(c => c.id === connId ? { ...c, status: newStatus } : c)
+            );
+        } catch (ex) { console.error(ex); }
+        finally { setUpdating(null); }
+    };
+
+    const pending = connections.filter(c => c.status === 'pending');
+    const active  = connections.filter(c => c.status === 'active');
+
+    return (
+        <SafeScreen>
+            <Header headerStyle={headerStyle} />
+            <Animated.ScrollView
+                showsVerticalScrollIndicator={false}
+                contentContainerStyle={{ padding: 16, paddingTop: 80 }}
+                onScroll={onScroll}
+                scrollEventThrottle={16}
+            >
+                <Text style={{ fontSize: 22, fontWeight: '700', color: '#1A1A1A', marginBottom: 4 }}>
+                    Dashboard Chuyên Gia
+                </Text>
+                <Text style={{ color: '#757575', marginBottom: 20 }}>
+                    Quản lý kết nối và tư vấn
+                </Text>
+
+                {loading ? (
+                    <ActivityIndicator animating style={{ marginTop: 40 }} />
+                ) : (
+                    <View>
+                        <Text style={{ fontSize: 16, fontWeight: '600', color: '#1A1A1A', marginBottom: 12 }}>
+                            Yêu Cầu Kết Nối ({pending.length})
+                        </Text>
+
+                        {pending.length === 0 ? (
+                            <Card style={{ marginBottom: 20 }}>
+                                <Card.Content>
+                                    <Text style={{ color: '#757575', textAlign: 'center', paddingVertical: 12 }}>
+                                        Không có yêu cầu mới
+                                    </Text>
+                                </Card.Content>
+                            </Card>
+                        ) : pending.map(conn => (
+                            <Card key={conn.id} style={{ marginBottom: 12 }}>
+                                <Card.Content style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                    <Avatar.Image
+                                        source={{ uri: conn.user?.avatar || `https://i.pravatar.cc/150?u=${conn.user?.id}` }}
+                                        size={50}
+                                    />
+                                    <View style={{ marginLeft: 12, flex: 1 }}>
+                                        <Text style={{ fontWeight: '600', fontSize: 15, color: '#1A1A1A' }}>
+                                            {conn.user?.full_name || 'Người dùng'}
+                                        </Text>
+                                        {conn.note ? (
+                                            <Text style={{ color: '#757575', fontSize: 13, marginTop: 2 }} numberOfLines={2}>
+                                                {conn.note}
+                                            </Text>
+                                        ) : null}
+                                    </View>
+                                </Card.Content>
+                                <View style={{ flexDirection: 'row', padding: 8, paddingTop: 0 }}>
+                                    <Button
+                                        mode="outlined"
+                                        textColor="#C62828"
+                                        onPress={() => updateStatus(conn.id, 'ended')}
+                                        disabled={!!updating}
+                                        loading={updating === conn.id + 'ended'}
+                                        style={{ flex: 1, marginRight: 6 }}
+                                    >
+                                        Từ Chối
+                                    </Button>
+                                    <Button
+                                        mode="contained"
+                                        onPress={() => updateStatus(conn.id, 'active')}
+                                        disabled={!!updating}
+                                        loading={updating === conn.id + 'active'}
+                                        style={{ flex: 1 }}
+                                    >
+                                        Chấp Nhận
+                                    </Button>
+                                </View>
+                            </Card>
+                        ))}
+
+                        <Text style={{ fontSize: 16, fontWeight: '600', color: '#1A1A1A', marginBottom: 12, marginTop: 8 }}>
+                            Đang Tư Vấn ({active.length})
+                        </Text>
+
+                        {active.length === 0 ? (
+                            <Card>
+                                <Card.Content>
+                                    <Text style={{ color: '#757575', textAlign: 'center', paddingVertical: 12 }}>
+                                        Chưa có kết nối nào
+                                    </Text>
+                                </Card.Content>
+                            </Card>
+                        ) : active.map(conn => (
+                            <Card key={conn.id} style={{ marginBottom: 12 }}>
+                                <Card.Content style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                    <Avatar.Image
+                                        source={{ uri: conn.user?.avatar || `https://i.pravatar.cc/150?u=${conn.user?.id}` }}
+                                        size={50}
+                                    />
+                                    <View style={{ marginLeft: 12, flex: 1 }}>
+                                        <Text style={{ fontWeight: '600', fontSize: 15, color: '#1A1A1A' }}>
+                                            {conn.user?.full_name || 'Người dùng'}
+                                        </Text>
+                                        <Chip
+                                            style={{ marginTop: 4, alignSelf: 'flex-start', backgroundColor: '#E8F5E9' }}
+                                            textStyle={{ color: '#2E7D32', fontSize: 11 }}
+                                        >
+                                            Đang kết nối
+                                        </Chip>
+                                    </View>
+                                </Card.Content>
+                                <View style={{ flexDirection: 'row', padding: 8, paddingTop: 0 }}>
+                                    <Button
+                                        mode="outlined"
+                                        textColor="#C62828"
+                                        onPress={() => updateStatus(conn.id, 'ended')}
+                                        disabled={!!updating}
+                                        loading={updating === conn.id + 'ended'}
+                                        style={{ flex: 1, marginRight: 6 }}
+                                    >
+                                        Kết Thúc
+                                    </Button>
+                                    <Button
+                                        mode="contained"
+                                        icon="chat-outline"
+                                        onPress={() => navigation.navigate('Chat', {
+                                            connectionId: conn.id,
+                                            expertName:   conn.user?.full_name,
+                                            expertAvatar: conn.user?.avatar,
+                                        })}
+                                        style={{ flex: 1 }}
+                                    >
+                                        Chat
+                                    </Button>
+                                </View>
+                            </Card>
+                        ))}
+                    </View>
+                )}
+            </Animated.ScrollView>
+        </SafeScreen>
+    );
+};
+
+export default ExpertDashboard;
