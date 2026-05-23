@@ -1,4 +1,4 @@
-import { StyleSheet, Platform, StatusBar } from "react-native";
+import { StyleSheet, Platform, StatusBar } from 'react-native';
 
 const GlobalStyles = StyleSheet.create({
     // ─── Container ───────────────────────────────────────────
@@ -22,21 +22,6 @@ const GlobalStyles = StyleSheet.create({
     pH16:        { paddingHorizontal: 16 },
     pV12:        { paddingVertical: 12 },
 
-    // ─── Card / Surface ──────────────────────────────────────
-    card: {
-        backgroundColor: '#FFF',
-        borderRadius: 12,
-        padding: 16,
-        elevation: 2,
-        shadowColor: '#000',
-        shadowOpacity: 0.05,
-        shadowRadius: 8,
-    },
-    divider: {
-        borderBottomWidth: 1,
-        borderBottomColor: '#F1F3F5',
-    },
-
     // ─── Typography ──────────────────────────────────────────
     bold:          { fontWeight: 'bold' },
     textPrimary:   { color: '#1A1A1A' },
@@ -49,36 +34,8 @@ const GlobalStyles = StyleSheet.create({
     text18: { fontSize: 18 },
     text20: { fontSize: 20 },
 
-    // ─── Button ──────────────────────────────────────────────
-    button: {
-        backgroundColor: '#006B3C',
-        height: 55,
-        borderRadius: 12,
-        justifyContent: 'center',
-        alignItems: 'center',
-        width: '100%',
-    },
-    buttonText: {
-        color: '#FFF',
-        fontSize: 17,
-        fontWeight: 'bold',
-    },
-    buttonOutline: {
-        borderWidth: 1.5,
-        borderColor: '#006B3C',
-        height: 44,
-        borderRadius: 12,
-        justifyContent: 'center',
-        alignItems: 'center',
-    },
-    buttonOutlineText: {
-        color: '#006B3C',
-        fontSize: 15,
-        fontWeight: '600',
-    },
-
     // ─── Avatar ──────────────────────────────────────────────
-    avatar: { width: 80,  height: 80,  borderRadius: 40 },
+    avatar:   { width: 80,  height: 80,  borderRadius: 40 },
     avatarSm: { width: 40,  height: 40,  borderRadius: 20 },
     avatarLg: { width: 100, height: 100, borderRadius: 50 },
 
@@ -91,10 +48,15 @@ const GlobalStyles = StyleSheet.create({
         textTransform: 'uppercase',
     },
 
+    // ─── TextInput (Paper) ───────────────────────────────────
+    textInput:        { backgroundColor: '#F8F9FA', borderRadius: 20 },
+    textInputOutline: { borderRadius: 20 },
+
     // ─── Shared Screen Patterns ──────────────────────────────
     subHeader:     { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 10, backgroundColor: '#FFF' },
     backBtn:       { flexDirection: 'row', alignItems: 'center' },
-    scrollContent: { paddingHorizontal: 20 },
+    scrollContent: { paddingHorizontal: 20, paddingBottom: 20 },
+    divider:       { borderBottomWidth: 1, borderBottomColor: '#F1F3F5' },
 });
 
 export { GlobalStyles };

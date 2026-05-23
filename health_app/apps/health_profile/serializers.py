@@ -8,7 +8,8 @@ class HealthProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model  = HealthProfile
-        fields = ['id', 'height_cm', 'weight_kg', 'goal', 'activity_level', 'bmi']
+        fields = ['id', 'height_cm', 'weight_kg', 'goal', 'activity_level', 'bmi',
+                  'daily_steps_goal', 'daily_water_goal_ml', 'daily_calories_goal']
 
 
 class HealthProfileDetailSerializer(HealthProfileSerializer):

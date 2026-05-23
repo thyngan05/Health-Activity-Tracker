@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://192.168.100.223:8000/';
+const BASE_URL = 'http://192.168.100.223:8000/';
 
 export const endpoints = {
     // AUTH
@@ -61,7 +61,8 @@ export const authApis = (token) => {
     return axios.create({
         baseURL: BASE_URL,
         headers: {
-            'Authorization': `Bearer ${token}`
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
         }
     });
 }

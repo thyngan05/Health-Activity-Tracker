@@ -1,22 +1,24 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import {
     View, Text, TouchableOpacity,
     TextInput, KeyboardAvoidingView, Platform,
-    TouchableWithoutFeedback, Keyboard
+    TouchableWithoutFeedback, Keyboard, ActivityIndicator
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import { authApis, endpoints } from '../../configs/Apis';
+import { MyUserContext } from '../../configs/Contexts';
 import G from '../../styles/Styles';
 import S from './Style';
-
 const WaterIntake = () => {
     const navigation = useNavigation();
     const route = useRoute();
-
+    const [{ token }] = useContext(MyUserContext);
     const initialWater = route.params?.currentHomeWater || 0;
     const [currentWater, setCurrentWater] = useState(initialWater);
     const [customAmount, setCustomAmount] = useState('');
+    const [saving, setSaving] = useState(false);
     const goal = 2.5;
 
     const presets = [
@@ -38,8 +40,33 @@ const WaterIntake = () => {
         }
     };
 
-    const handleFinalAdd = () => {
-        navigation.navigate('Home', { updatedWater: currentWater });
+    const handleFinalAdd = async () => {
+        setSaving(true);
+        try {
+            const today = new Date().toISOString().split('T')[0];
+            const api   = authApis(token);
+
+            // Kiểm tra đã có record hôm nay chưa
+            const checkRes = await api.get(`${endpoints['daily_trackings']}?date=${today}`);
+            const existing = checkRes.data.results?.[0] ?? checkRes.data?.[0];
+
+            const water_ml = Math.round(currentWater * 1000);
+
+            if (existing) {
+                // Đã có → PATCH cập nhật
+                await api.patch(endpoints['daily_tracking_detail'](existing.id), { water_ml });
+            } else {
+                // Chưa có → POST tạo mới
+                await api.post(endpoints['daily_trackings'], { date: today, water_ml });
+            }
+
+            navigation.navigate('Home', { updatedWater: currentWater });
+        } catch (ex) {
+            console.error(ex);
+            alert('Lưu thất bại, thử lại!');
+        } finally {
+            setSaving(false);
+        }
     };
 
     return (
@@ -95,8 +122,11 @@ const WaterIntake = () => {
                     </View>
 
                     <View style={S.waterFooter}>
-                        <TouchableOpacity style={S.mainAddBtn} onPress={handleFinalAdd}>
-                            <Text style={S.mainAddBtnText}>Lưu & Cập Nhật</Text>
+                        <TouchableOpacity style={S.mainAddBtn} onPress={handleFinalAdd} disabled={saving}>
+                            {saving
+                                ? <ActivityIndicator color="#FFF" />
+                                : <Text style={S.mainAddBtnText}>Lưu & Cập Nhật</Text>
+                            }
                         </TouchableOpacity>
                     </View>
 

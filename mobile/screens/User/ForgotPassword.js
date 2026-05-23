@@ -1,19 +1,14 @@
 import React, { useState } from 'react';
-import {
-    View, Text, TextInput, TouchableOpacity,
-    ScrollView, ActivityIndicator,
-} from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { TextInput, Button, HelperText, Surface } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import GradientBackground from '../../components/GradientBackground';
 import Apis, { endpoints } from '../../configs/Apis';
-import G from '../../styles/Styles';
 import S from './Style';
 
 const ForgotPassword = () => {
     const navigation = useNavigation();
-
     const [step, setStep]               = useState(1);
     const [email, setEmail]             = useState('');
     const [otp, setOtp]                 = useState('');
@@ -36,11 +31,8 @@ const ForgotPassword = () => {
             await Apis.post(endpoints['forgot_password'], { email: email.trim() });
             setSuccess('OTP đã được gửi! Kiểm tra email của bạn.');
             setStep(2);
-        } catch (ex) {
-            handleError(ex);
-        } finally {
-            setLoading(false);
-        }
+        } catch (ex) { handleError(ex); }
+        finally { setLoading(false); }
     };
 
     const resetPassword = async () => {
@@ -50,18 +42,11 @@ const ForgotPassword = () => {
         setErr(''); setSuccess('');
         setLoading(true);
         try {
-            await Apis.post(endpoints['reset_password'], {
-                email: email.trim(),
-                otp: otp.trim(),
-                new_password: newPassword,
-            });
+            await Apis.post(endpoints['reset_password'], { email: email.trim(), otp: otp.trim(), new_password: newPassword });
             setSuccess('Đặt lại mật khẩu thành công!');
             setTimeout(() => navigation.navigate('Login'), 1500);
-        } catch (ex) {
-            handleError(ex);
-        } finally {
-            setLoading(false);
-        }
+        } catch (ex) { handleError(ex); }
+        finally { setLoading(false); }
     };
 
     return (
@@ -69,7 +54,6 @@ const ForgotPassword = () => {
             <SafeAreaView style={S.container}>
                 <ScrollView contentContainerStyle={S.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
                     <View style={S.centerContainer}>
-
                         <View style={S.headerSection}>
                             <Text style={S.welcomeText}>{step === 1 ? 'Quên Mật Khẩu' : 'Đặt Lại Mật Khẩu'}</Text>
                             <Text style={S.subText}>
@@ -77,103 +61,77 @@ const ForgotPassword = () => {
                             </Text>
                         </View>
 
-                        <View style={S.form}>
+                        <Surface style={S.form} elevation={2}>
                             {step === 1 ? (
-                                <View style={S.inputContainer}>
-                                    <Text style={S.label}>Email</Text>
-                                    <View style={S.inputWrapper}>
-                                        <MaterialCommunityIcons name="email-outline" size={20} color="#999" style={S.inputIcon} />
-                                        <TextInput
-                                            style={S.input}
-                                            placeholder="example@email.com"
-                                            placeholderTextColor="#999"
-                                            value={email}
-                                            onChangeText={setEmail}
-                                            keyboardType="email-address"
-                                            autoCapitalize="none"
-                                        />
-                                    </View>
-                                </View>
+                                <TextInput
+                                    label="Email"
+                                    value={email}
+                                    onChangeText={setEmail}
+                                    left={<TextInput.Icon icon="email-outline" />}
+                                    keyboardType="email-address"
+                                    autoCapitalize="none"
+                                    mode="outlined"
+                                    style={S.input}
+                                />
                             ) : (
                                 <>
-                                    <View style={S.inputContainer}>
-                                        <Text style={S.label}>Mã OTP (6 chữ số)</Text>
-                                        <View style={S.inputWrapper}>
-                                            <MaterialCommunityIcons name="shield-key-outline" size={20} color="#999" style={S.inputIcon} />
-                                            <TextInput
-                                                style={S.input}
-                                                placeholder="123456"
-                                                placeholderTextColor="#999"
-                                                value={otp}
-                                                onChangeText={setOtp}
-                                                keyboardType="number-pad"
-                                                maxLength={6}
-                                            />
-                                        </View>
-                                    </View>
-
-                                    <View style={S.inputContainer}>
-                                        <Text style={S.label}>Mật Khẩu Mới</Text>
-                                        <View style={S.inputWrapper}>
-                                            <MaterialCommunityIcons name="lock-outline" size={20} color="#999" style={S.inputIcon} />
-                                            <TextInput
-                                                style={S.input}
-                                                placeholder="••••••••"
-                                                placeholderTextColor="#999"
-                                                value={newPassword}
-                                                onChangeText={setNewPassword}
-                                                secureTextEntry={!showPass}
-                                                autoCapitalize="none"
-                                            />
-                                            <TouchableOpacity onPress={() => setShowPass(!showPass)}>
-                                                <MaterialCommunityIcons name={showPass ? 'eye' : 'eye-off'} size={20} color="#999" />
-                                            </TouchableOpacity>
-                                        </View>
-                                    </View>
-
-                                    <View style={S.inputContainer}>
-                                        <Text style={S.label}>Xác Nhận Mật Khẩu</Text>
-                                        <View style={S.inputWrapper}>
-                                            <MaterialCommunityIcons name="lock-check-outline" size={20} color="#999" style={S.inputIcon} />
-                                            <TextInput
-                                                style={S.input}
-                                                placeholder="••••••••"
-                                                placeholderTextColor="#999"
-                                                value={confirmPass}
-                                                onChangeText={setConfirmPass}
-                                                secureTextEntry={!showPass}
-                                                autoCapitalize="none"
-                                            />
-                                        </View>
-                                    </View>
+                                    <TextInput
+                                        label="Mã OTP (6 chữ số)"
+                                        value={otp}
+                                        onChangeText={setOtp}
+                                        left={<TextInput.Icon icon="shield-key-outline" />}
+                                        keyboardType="number-pad"
+                                        maxLength={6}
+                                        mode="outlined"
+                                        style={S.input}
+                                    />
+                                    <TextInput
+                                        label="Mật Khẩu Mới"
+                                        value={newPassword}
+                                        onChangeText={setNewPassword}
+                                        left={<TextInput.Icon icon="lock-outline" />}
+                                        right={<TextInput.Icon icon={showPass ? 'eye-off' : 'eye'} onPress={() => setShowPass(!showPass)} />}
+                                        secureTextEntry={!showPass}
+                                        autoCapitalize="none"
+                                        mode="outlined"
+                                        style={S.input}
+                                    />
+                                    <TextInput
+                                        label="Xác Nhận Mật Khẩu"
+                                        value={confirmPass}
+                                        onChangeText={setConfirmPass}
+                                        left={<TextInput.Icon icon="lock-check-outline" />}
+                                        secureTextEntry={!showPass}
+                                        autoCapitalize="none"
+                                        mode="outlined"
+                                        style={S.input}
+                                    />
                                 </>
                             )}
 
-                            {err     ? <Text style={S.errText}>{err}</Text>     : null}
-                            {success ? <Text style={S.successText}>{success}</Text> : null}
+                            <HelperText type="error" visible={!!err}>{err}</HelperText>
+                            <HelperText type="info" visible={!!success} style={{ color: '#006B3C' }}>{success}</HelperText>
 
-                            <View style={S.actionSection}>
-                                <TouchableOpacity
-                                    style={[G.button, loading && S.disabled]}
-                                    onPress={step === 1 ? sendOtp : resetPassword}
-                                    disabled={loading}
-                                >
-                                    {loading
-                                        ? <ActivityIndicator color="#FFF" />
-                                        : <Text style={G.buttonText}>{step === 1 ? 'Gửi OTP' : 'Đặt Lại Mật Khẩu'}</Text>
-                                    }
-                                </TouchableOpacity>
-                            </View>
+                            <Button
+                                mode="contained"
+                                onPress={step === 1 ? sendOtp : resetPassword}
+                                loading={loading}
+                                disabled={loading}
+                                style={S.loginBtn}
+                                contentStyle={{ height: 52 }}
+                            >
+                                {step === 1 ? 'Gửi OTP' : 'Đặt Lại Mật Khẩu'}
+                            </Button>
 
                             {step === 2 && (
                                 <View style={S.resendRow}>
                                     <Text style={S.resendText}>Không nhận được OTP? </Text>
                                     <TouchableOpacity onPress={sendOtp} disabled={loading}>
-                                        <Text style={S.resendLink}>Gửi lại</Text>
+                                        <Text style={S.signUpText}>Gửi lại</Text>
                                     </TouchableOpacity>
                                 </View>
                             )}
-                        </View>
+                        </Surface>
 
                         <View style={S.footer}>
                             <Text style={S.footerText}>Nhớ mật khẩu rồi? </Text>
@@ -181,7 +139,6 @@ const ForgotPassword = () => {
                                 <Text style={S.signUpText}>Đăng Nhập</Text>
                             </TouchableOpacity>
                         </View>
-
                     </View>
                 </ScrollView>
             </SafeAreaView>
