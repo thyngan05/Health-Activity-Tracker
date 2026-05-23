@@ -1,15 +1,11 @@
 import React, { useState } from 'react';
-import {
-    View, Text, TextInput, TouchableOpacity,
-    KeyboardAvoidingView, Platform, ScrollView,
-    TouchableWithoutFeedback, Keyboard, Image, ActivityIndicator
-} from 'react-native';
+import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, TouchableWithoutFeedback, Keyboard, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { TextInput, Button, HelperText, Surface } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
-import * as ImgPicker from 'expo-image-picker';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as ImgPicker from 'expo-image-picker';
 import GradientBackground from '../../components/GradientBackground';
-import G from '../../styles/Styles';
 import S from './Style';
 import Apis, { endpoints } from '../../configs/Apis';
 
@@ -18,10 +14,10 @@ const Register = () => {
         { field: 'first_name', label: 'Tên',                icon: 'account',        placeholder: 'e.g. An' },
         { field: 'last_name',  label: 'Họ và tên lót',      icon: 'account',        placeholder: 'e.g. Nguyễn Văn' },
         { field: 'username',   label: 'Tên đăng nhập',      icon: 'account-circle', placeholder: 'e.g. nguyenvana99' },
-        { field: 'email',      label: 'Email',              icon: 'email',          placeholder: 'example@gmail.com', keyboardType: 'email-address' },
-        { field: 'phone',      label: 'Số điện thoại',      icon: 'phone',          placeholder: '0912345678', keyboardType: 'phone-pad' },
-        { field: 'password',   label: 'Mật khẩu',           icon: 'eye',            placeholder: '••••••••', secureTextEntry: true },
-        { field: 'confirm',    label: 'Xác nhận mật khẩu', icon: 'eye',            placeholder: '••••••••', secureTextEntry: true },
+        { field: 'email',      label: 'Email',              icon: 'email',          keyboardType: 'email-address' },
+        { field: 'phone',      label: 'Số điện thoại',      icon: 'phone',          keyboardType: 'phone-pad' },
+        { field: 'password',   label: 'Mật khẩu',           icon: 'lock',           secureTextEntry: true },
+        { field: 'confirm',    label: 'Xác nhận mật khẩu', icon: 'lock-check',     secureTextEntry: true },
     ];
 
     const [user, setUser] = useState({});
@@ -32,29 +28,15 @@ const Register = () => {
 
     const picker = async () => {
         let { status } = await ImgPicker.requestMediaLibraryPermissionsAsync();
-        if (status !== 'granted') {
-            alert("Quyền truy cập bị từ chối!");
-        } else {
-            const result = await ImgPicker.launchImageLibraryAsync({
-                allowsEditing: true,
-                aspect: [1, 1],
-                quality: 0.5,
-            });
-            if (!result.canceled)
-                setUser({ ...user, avatar: result.assets[0] });
-        }
+        if (status !== 'granted') { alert('Quyền truy cập bị từ chối!'); return; }
+        const result = await ImgPicker.launchImageLibraryAsync({ allowsEditing: true, aspect: [1, 1], quality: 0.5 });
+        if (!result.canceled) setUser({ ...user, avatar: result.assets[0] });
     };
 
     const validate = () => {
         for (var i of userInfo)
-            if (!(i.field in user) || !user[i.field]) {
-                setErr(`Vui lòng nhập ${i.label}!`);
-                return false;
-            }
-        if (user.password !== user.confirm) {
-            setErr("Mật khẩu không khớp!");
-            return false;
-        }
+            if (!(i.field in user) || !user[i.field]) { setErr(`Vui lòng nhập ${i.label}!`); return false; }
+        if (user.password !== user.confirm) { setErr('Mật khẩu không khớp!'); return false; }
         return true;
     };
 
@@ -67,21 +49,14 @@ const Register = () => {
             for (let key of Object.keys(user)) {
                 if (key !== 'confirm') {
                     if (key === 'avatar') {
-                        form.append('avatar', {
-                            uri: user.avatar.uri,
-                            name: user.avatar.fileName || 'avatar.jpg',
-                            type: 'image/jpeg',
-                        });
+                        form.append('avatar', { uri: user.avatar.uri, name: user.avatar.fileName || 'avatar.jpg', type: 'image/jpeg' });
                     } else {
                         form.append(key, user[key]);
                     }
                 }
             }
-            let res = await Apis.post(endpoints['register'], form, {
-                headers: { 'Content-Type': 'multipart/form-data' }
-            });
-            if (res.status === 201)
-                nav.navigate('Login');
+            let res = await Apis.post(endpoints['register'], form, { headers: { 'Content-Type': 'multipart/form-data' } });
+            if (res.status === 201) nav.navigate('Login');
         } catch (ex) {
             const data = ex.response?.data;
             if (data) {
@@ -95,10 +70,6 @@ const Register = () => {
         } finally {
             setLoading(false);
         }
-    };
-
-    const toggleSecure = (field) => {
-        setSecureFields(prev => ({ ...prev, [field]: !prev[field] }));
     };
 
     return (
@@ -123,7 +94,7 @@ const Register = () => {
                                         <Text style={S.subText}>Tham gia HealthTrack ngay hôm nay</Text>
                                     </View>
 
-                                    <View style={S.form}>
+                                    <Surface style={S.form} elevation={2}>
                                         <TouchableOpacity style={S.avatarContainer} onPress={picker}>
                                             {user.avatar ? (
                                                 <Image source={{ uri: user.avatar.uri }} style={S.avatarImg} />
@@ -136,51 +107,40 @@ const Register = () => {
                                         </TouchableOpacity>
 
                                         {userInfo.map((item) => (
-                                            <View key={item.field} style={S.inputContainer}>
-                                                <Text style={S.label}>{item.label}</Text>
-                                                <View style={S.inputWrapper}>
-                                                    <MaterialCommunityIcons
-                                                        name={item.icon}
-                                                        size={20}
-                                                        color="#999"
-                                                        style={S.inputIcon}
+                                            <TextInput
+                                                key={item.field}
+                                                label={item.label}
+                                                value={user[item.field] || ''}
+                                                onChangeText={v => setUser({ ...user, [item.field]: v })}
+                                                left={<TextInput.Icon icon={item.icon} />}
+                                                right={item.secureTextEntry
+                                                    ? <TextInput.Icon
+                                                        icon={secureFields[item.field] ? 'eye-off' : 'eye'}
+                                                        onPress={() => setSecureFields(p => ({ ...p, [item.field]: !p[item.field] }))}
                                                     />
-                                                    <TextInput
-                                                        style={S.input}
-                                                        placeholder={item.placeholder || ''}
-                                                        placeholderTextColor="#999"
-                                                        value={user[item.field] || ''}
-                                                        onChangeText={(v) => setUser({ ...user, [item.field]: v })}
-                                                        secureTextEntry={item.secureTextEntry ? secureFields[item.field] : false}
-                                                        keyboardType={item.keyboardType || 'default'}
-                                                        autoCapitalize="none"
-                                                    />
-                                                    {item.secureTextEntry && (
-                                                        <TouchableOpacity onPress={() => toggleSecure(item.field)}>
-                                                            <MaterialCommunityIcons
-                                                                name={secureFields[item.field] ? 'eye-off' : 'eye'}
-                                                                size={20}
-                                                                color="#999"
-                                                            />
-                                                        </TouchableOpacity>
-                                                    )}
-                                                </View>
-                                            </View>
+                                                    : null
+                                                }
+                                                secureTextEntry={item.secureTextEntry ? secureFields[item.field] : false}
+                                                keyboardType={item.keyboardType || 'default'}
+                                                autoCapitalize="none"
+                                                mode="outlined"
+                                                style={S.input}
+                                            />
                                         ))}
 
-                                        {!!err && <Text style={S.errText}>{err}</Text>}
+                                        <HelperText type="error" visible={!!err}>{err}</HelperText>
 
-                                        <TouchableOpacity
-                                            style={[G.button, loading && S.disabled]}
+                                        <Button
+                                            mode="contained"
                                             onPress={register}
+                                            loading={loading}
                                             disabled={loading}
+                                            style={S.loginBtn}
+                                            contentStyle={{ height: 52 }}
                                         >
-                                            {loading
-                                                ? <ActivityIndicator color="#FFF" />
-                                                : <Text style={G.buttonText}>Đăng Ký</Text>
-                                            }
-                                        </TouchableOpacity>
-                                    </View>
+                                            Đăng Ký
+                                        </Button>
+                                    </Surface>
 
                                     <View style={S.footer}>
                                         <Text style={S.footerText}>Đã có tài khoản? </Text>

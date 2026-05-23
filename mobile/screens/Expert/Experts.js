@@ -1,9 +1,12 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, ScrollView, Image, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { Searchbar, Chip, Card, Avatar, Button, ActivityIndicator } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import Header from '../../components/Header';
 import SafeScreen from '../../components/SafeScreen';
+import useHideOnScroll from '../../hooks/useHideOnScroll';
 import Apis, { authApis, endpoints } from '../../configs/Apis';
 import { MyUserContext } from '../../configs/Contexts';
 import S from './Style';
@@ -13,27 +16,34 @@ const CATEGORIES = ['Tất Cả', 'Dinh Dưỡng', 'HLV Cá Nhân', 'Vật Lý T
 const Experts = () => {
     const navigation = useNavigation();
     const [{ token }] = useContext(MyUserContext);
+    const { headerStyle, onScroll } = useHideOnScroll();
 
     const [experts, setExperts]       = useState([]);
-    const [connMap, setConnMap]       = useState({}); // { expertProfileId: { id, status } }
+    const [connMap, setConnMap]       = useState({});
     const [connecting, setConnecting] = useState(null);
     const [loading, setLoading]       = useState(false);
+    const [query, setQuery]           = useState('');
+    const [selectedCat, setSelectedCat] = useState(0);
 
     useEffect(() => {
-        loadExperts();
         if (token) loadConnections();
     }, []);
+
+    useEffect(() => {
+        const timer = setTimeout(() => loadExperts(), query ? 500 : 0);
+        return () => clearTimeout(timer);
+    }, [query]);
 
     const loadExperts = async () => {
         setLoading(true);
         try {
-            const res = await Apis.get(endpoints['experts']);
+            const url = query.trim()
+                ? `${endpoints['experts']}?q=${encodeURIComponent(query.trim())}`
+                : endpoints['experts'];
+            const res = await Apis.get(url);
             setExperts(res.data.results || res.data);
-        } catch (ex) {
-            console.error(ex);
-        } finally {
-            setLoading(false);
-        }
+        } catch (ex) { console.error(ex); }
+        finally { setLoading(false); }
     };
 
     const loadConnections = async () => {
@@ -44,9 +54,7 @@ const Experts = () => {
                 if (c.status !== 'ended') map[c.expert] = { id: c.id, status: c.status };
             });
             setConnMap(map);
-        } catch (ex) {
-            console.error(ex);
-        }
+        } catch (ex) { console.error(ex); }
     };
 
     const handleConnect = async (expertId) => {
@@ -54,138 +62,134 @@ const Experts = () => {
         try {
             const res = await authApis(token).post(endpoints['expert_connect'](expertId), {});
             setConnMap(prev => ({ ...prev, [expertId]: { id: res.data.id, status: res.data.status } }));
-        } catch (ex) {
-            console.error(ex);
-        } finally {
-            setConnecting(null);
-        }
+        } catch (ex) { console.error(ex); }
+        finally { setConnecting(null); }
     };
 
     const renderButtons = (item) => {
         const conn = connMap[item.id];
 
         const profileBtn = (
-            <TouchableOpacity
-                style={S.btnOutline}
+            <Button
+                mode="outlined"
                 onPress={() => navigation.navigate('ExpertProfile', {
+                    expertId: item.id,
                     expertData: {
-                        name: item.user?.full_name,
-                        role: item.specialty,
-                        avatar: item.user?.avatar,
-                        rating: item.rating,
-                        bio: item.bio,
-                    }
+                        name:        item.user?.full_name,
+                        role:        item.specialty,
+                        avatar:      item.user?.avatar,
+                        rating:      item.rating,
+                        bio:         item.bio,
+                        yearsExp:    item.years_experience,
+                        isAvailable: item.is_available,
+                    },
+                    connection: connMap[item.id] || null,
                 })}
+                style={{ flex: 1, marginRight: 6 }}
             >
-                <Text style={S.btnTextOutline}>Hồ Sơ</Text>
-            </TouchableOpacity>
+                Hồ Sơ
+            </Button>
         );
 
-        // Chưa kết nối hoặc đã kết thúc
         if (!conn || conn.status === 'ended') {
             return (
-                <View style={S.buttonRow}>
+                <Card.Actions style={{ paddingTop: 0 }}>
                     {profileBtn}
-                    <TouchableOpacity
-                        style={[S.btnFilled, connecting === item.id && { opacity: 0.7 }]}
+                    <Button
+                        mode="contained"
                         onPress={() => handleConnect(item.id)}
                         disabled={!!connecting}
+                        loading={connecting === item.id}
+                        style={{ flex: 1 }}
                     >
-                        {connecting === item.id
-                            ? <ActivityIndicator color="#FFF" size="small" />
-                            : <Text style={S.btnTextFilled}>Kết Nối</Text>
-                        }
-                    </TouchableOpacity>
-                </View>
+                        Kết Nối
+                    </Button>
+                </Card.Actions>
             );
         }
 
-        // Đã gửi yêu cầu, chờ chuyên gia chấp nhận
         if (conn.status === 'pending') {
             return (
-                <View style={S.buttonRow}>
+                <Card.Actions style={{ paddingTop: 0 }}>
                     {profileBtn}
-                    <View style={[S.btnFilled, { backgroundColor: '#999' }]}>
-                        <MaterialCommunityIcons name="clock-outline" size={16} color="#FFF" style={{ marginRight: 6 }} />
-                        <Text style={S.btnTextFilled}>Chờ duyệt</Text>
-                    </View>
-                </View>
+                    <Button mode="contained" disabled style={{ flex: 1, backgroundColor: '#999' }} icon="clock-outline">
+                        Chờ duyệt
+                    </Button>
+                </Card.Actions>
             );
         }
 
-        // status === 'active' → được chat
         return (
-            <View style={S.buttonRow}>
+            <Card.Actions style={{ paddingTop: 0 }}>
                 {profileBtn}
-                <TouchableOpacity
-                    style={S.btnFilled}
-                    onPress={() => navigation.navigate('Chat', {
-                        connectionId: conn.id,
-                        expertName: item.user?.full_name,
-                        expertAvatar: item.user?.avatar,
-                    })}
+                <Button
+                    mode="contained"
+                    icon="chat-outline"
+                    onPress={() => navigation.navigate('Chat', { connectionId: conn.id, expertName: item.user?.full_name, expertAvatar: item.user?.avatar })}
+                    style={{ flex: 1 }}
                 >
-                    <MaterialCommunityIcons name="chat-outline" size={18} color="#FFF" style={{ marginRight: 6 }} />
-                    <Text style={S.btnTextFilled}>Chat</Text>
-                </TouchableOpacity>
-            </View>
+                    Chat
+                </Button>
+            </Card.Actions>
         );
     };
 
     return (
         <SafeScreen>
-            <Header />
-
-            <ScrollView showsVerticalScrollIndicator={false}>
-                <View style={S.container}>
-                    <Text style={S.mainTitle}>Tìm Chuyên Gia Của Bạn</Text>
+            <Header headerStyle={headerStyle} />
+            <Animated.ScrollView showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16}>
+                <View style={[S.container, { paddingTop: 70 }]}>
+                    <Text style={S.mainTitle}>Tìm Chuyên Gia</Text>
                     <Text style={S.subText}>Kết nối với chuyên gia được chứng nhận để đẩy nhanh hành trình của bạn.</Text>
 
-                    <View style={S.searchContainer}>
-                        <MaterialCommunityIcons name="magnify" size={22} color="#999" />
-                        <TextInput
-                            placeholder="Tìm theo tên, chuyên môn..."
-                            style={S.searchInput}
-                            placeholderTextColor="#999"
-                        />
-                    </View>
+                    <Searchbar
+                        placeholder="Tìm theo tên, chuyên môn..."
+                        value={query}
+                        onChangeText={setQuery}
+                        style={{ marginTop: 16, marginBottom: 4, borderRadius: 12 }}
+                    />
 
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={S.categoriesScroll}>
-                        {CATEGORIES.map((cat, index) => (
-                            <TouchableOpacity key={cat} style={[S.catTag, index === 0 && S.catTagActive]}>
-                                <Text style={[S.catTagText, index === 0 && S.catTagTextActive]}>{cat}</Text>
-                            </TouchableOpacity>
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginVertical: 12 }}>
+                        {CATEGORIES.map((cat, i) => (
+                            <Chip
+                                key={cat}
+                                selected={selectedCat === i}
+                                onPress={() => setSelectedCat(i)}
+                                style={{ marginRight: 8 }}
+                            >
+                                {cat}
+                            </Chip>
                         ))}
                     </ScrollView>
 
                     {loading ? (
-                        <ActivityIndicator color="#006B3C" style={{ marginTop: 40 }} />
+                        <ActivityIndicator animating style={{ marginTop: 40 }} />
                     ) : (
                         experts.map(item => (
-                            <View key={item.id} style={S.expertCard}>
-                                <View style={S.cardHeader}>
-                                    <Image
-                                        source={{ uri: item.user?.avatar || 'https://i.pravatar.cc/150?img=68' }}
-                                        style={S.avatar}
-                                    />
-                                    <View style={S.info}>
-                                        <Text style={S.name}>{item.user?.full_name || 'Chuyên Gia'}</Text>
-                                        <Text style={S.role}>{item.specialty || 'Chuyên Gia Sức Khỏe'}</Text>
-                                        <View style={S.ratingRow}>
-                                            <MaterialCommunityIcons name="star" size={16} color="#FFB400" />
-                                            <Text style={S.ratingText}>{item.rating} • {item.years_experience} năm KN</Text>
+                            <Card key={item.id} style={{ marginBottom: 16 }}>
+                                <Card.Content>
+                                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                        <Avatar.Image
+                                            source={{ uri: item.user?.avatar || 'https://i.pravatar.cc/150?img=68' }}
+                                            size={60}
+                                        />
+                                        <View style={{ marginLeft: 12, flex: 1 }}>
+                                            <Text style={S.name}>{item.user?.full_name || 'Chuyên Gia'}</Text>
+                                            <Text style={S.role}>{item.specialty || 'Chuyên Gia Sức Khỏe'}</Text>
+                                            <View style={S.ratingRow}>
+                                                <MaterialCommunityIcons name="star" size={16} color="#FFB400" />
+                                                <Text style={S.ratingText}>{item.rating} • {item.years_experience} năm KN</Text>
+                                            </View>
                                         </View>
                                     </View>
-                                </View>
-
-                                {item.bio ? <Text style={S.bio} numberOfLines={3}>{item.bio}</Text> : null}
-
+                                    {item.bio ? <Text style={S.bio} numberOfLines={3}>{item.bio}</Text> : null}
+                                </Card.Content>
                                 {renderButtons(item)}
-                            </View>
+                            </Card>
                         ))
                     )}
                 </View>
-            </ScrollView>
+            </Animated.ScrollView>
         </SafeScreen>
     );
 };

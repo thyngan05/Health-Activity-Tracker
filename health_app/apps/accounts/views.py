@@ -70,7 +70,7 @@ class RegisterView(generics.CreateAPIView):
 class UserViewSet(viewsets.ViewSet, generics.ListAPIView):
     queryset = User.objects.filter(is_active=True)
     serializer_class = serializers.UserSerializer
-    parser_classes = [parsers.MultiPartParser]
+    parser_classes = [parsers.MultiPartParser, parsers.JSONParser]
 
     def get_permissions(self):
         if self.action == 'list':
@@ -95,8 +95,16 @@ class UserViewSet(viewsets.ViewSet, generics.ListAPIView):
 
 
 class ExpertProfileViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = ExpertProfile.objects.filter(active=True).select_related('user')
     serializer_class = serializers.ExpertProfileSerializer
+
+    def get_queryset(self):
+        qs = ExpertProfile.objects.filter(active=True).select_related('user')
+        q = self.request.query_params.get('q')
+        if q:
+            qs = qs.filter(specialty__icontains=q)
+        if self.request.user.is_authenticated:
+            qs = qs.exclude(user=self.request.user)
+        return qs
 
     def get_serializer_class(self):
         if self.action == 'retrieve':
@@ -114,9 +122,12 @@ class ExpertProfileViewSet(viewsets.ReadOnlyModelViewSet):
 
     @action(methods=['post'], url_path='connect', detail=True)
     def connect(self, request, pk=None):
+        expert = self.get_object()
+        if expert.user == request.user:
+            return Response({'error': 'Không thể kết nối với chính mình.'}, status=status.HTTP_400_BAD_REQUEST)
         conn, created = UserExpertConnection.objects.get_or_create(
             user=request.user,
-            expert=self.get_object(),
+            expert=expert,
             defaults={'status': 'pending', 'note': request.data.get('note')}
         )
         if created:
@@ -140,8 +151,8 @@ class UserExpertConnectionViewSet(viewsets.ViewSet, generics.ListAPIView):
     def get_queryset(self):
         user = self.request.user
         if user.role == 'expert':
-            return UserExpertConnection.objects.filter(expert__user=user, active=True)
-        return UserExpertConnection.objects.filter(user=user, active=True)
+            return UserExpertConnection.objects.filter(expert__user=user, active=True).select_related('user')
+        return UserExpertConnection.objects.filter(user=user, active=True).select_related('expert__user')
     
     def partial_update(self, request, pk=None):
         conn = self.get_object()
