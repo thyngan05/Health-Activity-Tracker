@@ -1,7 +1,8 @@
 ﻿import React from 'react';
-import { View, Text, Image, TouchableOpacity } from 'react-native';
+import { View, Text, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
+import { Button } from 'react-native-paper';
 import SplashImg from '../../assets/images/splash-icon.png';
 import GradientBackground from '../../components/GradientBackground';
 import G from '../../styles/Styles';
@@ -41,12 +42,15 @@ const Splash = () => {
                     </View>
 
                     <View style={S.splashFooter}>
-                        <TouchableOpacity
-                            style={G.button}
+                        <Button
+                            mode="contained"
                             onPress={() => navigation.navigate('Login')}
+                            style={S.loginBtn}
+                            contentStyle={S.loginBtnContent}
+                            labelStyle={S.loginBtnLabel}
                         >
-                            <Text style={G.buttonText}>Bắt Đầu  →</Text>
-                        </TouchableOpacity>
+                            Bắt Đầu
+                        </Button>
                     </View>
 
                 </View>

@@ -1,43 +1,30 @@
 import { StyleSheet } from 'react-native';
 
 export default StyleSheet.create({
-    // ── Shared ──────────────────────────────────────────────
-    scrollContent:    { padding: 20 },
+    scrollContent: { padding: 20 },
 
-    // ── ProfileHealth ───────────────────────────────────────
+    // ProfileHealth
     header:           { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, backgroundColor: '#FFF', borderBottomWidth: 1, borderBottomColor: '#F1F3F5' },
-    logoContainer:    { flexDirection: 'row', alignItems: 'center' },
     logoText:         { fontSize: 18, fontWeight: 'bold', color: '#006B3C', marginLeft: 5 },
     mainTitle:        { fontSize: 26, fontWeight: 'bold', color: '#1A1A1A' },
     subTitle:         { fontSize: 14, color: '#666', marginTop: 8, marginBottom: 20 },
-    formCard:         { backgroundColor: '#FFF', borderRadius: 16, padding: 20, marginBottom: 20, borderWidth: 1, borderColor: '#F1F3F5' },
     cardTitle:        { fontSize: 18, fontWeight: 'bold', color: '#1A1A1A', marginBottom: 15 },
     label:            { fontSize: 12, fontWeight: 'bold', color: '#444', marginBottom: 8, marginTop: 10 },
-    row:              { flexDirection: 'row', justifyContent: 'space-between' },
-    genderBtn:        { flex: 0.48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 15, borderWidth: 1, borderColor: '#E9ECEF', borderRadius: 12 },
-    genderText:       { marginLeft: 8, fontSize: 14, fontWeight: 'bold', color: '#666' },
-    selectedBorder:   { borderColor: '#006B3C', backgroundColor: '#F2FBF5' },
-    selectedText:     { color: '#006B3C' },
-    input:            { borderWidth: 1, borderColor: '#E9ECEF', borderRadius: 12, padding: 15, fontSize: 16, color: '#1A1A1A' },
-    inputWithUnit:    { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#E9ECEF', borderRadius: 12, paddingHorizontal: 15 },
-    inputFlex:        { flex: 1, paddingVertical: 15, fontSize: 16, color: '#1A1A1A' },
-    unitText:         { fontSize: 14, color: '#666', fontWeight: 'bold' },
+    formInput:        { marginBottom: 12, backgroundColor: '#FFF' },
     goalOption:       { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#E9ECEF', borderRadius: 12, padding: 15, marginBottom: 12 },
     selectedGoal:     { borderColor: '#006B3C', backgroundColor: '#F2FBF5' },
     goalIconBg:       { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', marginRight: 15 },
     goalTextContainer:{ flex: 1 },
     goalTitle:        { fontSize: 15, fontWeight: 'bold', color: '#1A1A1A' },
     goalDesc:         { fontSize: 12, color: '#666', marginTop: 2 },
-    subDesc:          { fontSize: 14, color: '#666', marginBottom: 25, marginTop: -10 },
+    subDesc:          { fontSize: 14, color: '#666', marginBottom: 20 },
     activityContainer:{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', position: 'relative', marginTop: 10 },
     activityLine:     { position: 'absolute', top: 12, left: 20, right: 20, height: 4, backgroundColor: '#E9ECEF', zIndex: -1, borderRadius: 2 },
     activityItem:     { alignItems: 'center', backgroundColor: '#FFF', paddingHorizontal: 5 },
     activityText:     { fontSize: 11, color: '#999', marginTop: 8, fontWeight: 'bold' },
-    calculateBtn:     { backgroundColor: '#006B3C', borderRadius: 12, height: 55, alignItems: 'center', justifyContent: 'center', marginTop: 10 },
-    calculateBtnText: { color: '#FFF', fontSize: 16, fontWeight: 'bold' },
 
-    // ── WaterIntake ─────────────────────────────────────────
-    waterHeader:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20 },
+    // WaterIntake
+    waterHeader:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 4 },
     headerTitle:      { fontSize: 20, fontWeight: 'bold', color: '#1A1A1A' },
     content:          { flex: 1, paddingHorizontal: 20 },
     progressContainer:{ alignItems: 'center', marginVertical: 30 },
@@ -48,17 +35,10 @@ export default StyleSheet.create({
     section:          { marginBottom: 25 },
     sectionTitle:     { fontSize: 16, fontWeight: 'bold', color: '#444', marginBottom: 15 },
     presetRow:        { flexDirection: 'row', justifyContent: 'space-between' },
-    presetCard:       { backgroundColor: '#FFF', width: '30%', padding: 15, borderRadius: 15, alignItems: 'center', elevation: 1 },
     presetLabel:      { marginTop: 5, fontSize: 12, fontWeight: 'bold', color: '#666' },
-    inputRow:         { flexDirection: 'row', alignItems: 'center' },
-    waterInput:       { flex: 1, height: 50, backgroundColor: '#FFF', borderRadius: 12, paddingHorizontal: 15, borderWidth: 1, borderColor: '#DDD', fontSize: 16 },
-    inlineAddBtn:     { backgroundColor: '#E8F0FE', paddingHorizontal: 20, height: 50, justifyContent: 'center', borderRadius: 12, marginLeft: 10 },
-    inlineAddBtnText: { color: '#1967D2', fontWeight: 'bold' },
     waterFooter:      { padding: 20, backgroundColor: '#F8F9FA' },
-    mainAddBtn:       { backgroundColor: '#006B3C', height: 55, borderRadius: 16, alignItems: 'center', justifyContent: 'center', elevation: 2 },
-    mainAddBtnText:   { color: '#FFF', fontSize: 18, fontWeight: 'bold' },
 
-    // ── HealthHistory ────────────────────────────────────────
+    // HealthHistory
     historyHeader:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
     historyTitle:     { fontSize: 18, fontWeight: 'bold' },
     historyAvatar:    { width: 35, height: 35, borderRadius: 18 },

@@ -1,38 +1,26 @@
 import React, { useState, useContext } from 'react';
-import {
-    View, Text, TextInput, TouchableOpacity,
-    KeyboardAvoidingView, Platform, ScrollView,
-    TouchableWithoutFeedback, Keyboard, ActivityIndicator
-} from 'react-native';
+import { View, Text, KeyboardAvoidingView, Platform, ScrollView, TouchableWithoutFeedback, Keyboard, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { TextInput, Button, HelperText, Surface } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 import GradientBackground from '../../components/GradientBackground';
-import G from '../../styles/Styles';
 import S from './Style';
+import G from '../../styles/Styles'
 import { MyUserContext } from '../../configs/Contexts';
 import Apis, { endpoints, authApis } from '../../configs/Apis';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const Login = () => {
-    const userInfo = [
-        { field: 'username', label: 'Tên đăng nhập', icon: 'account-circle', placeholder: 'e.g. nguyenvana99' },
-        { field: 'password', label: 'Mật khẩu',      icon: 'lock',           placeholder: '••••••••', secureTextEntry: true },
-    ];
-
     const [user, setUser] = useState({});
     const [err, setErr] = useState('');
     const [loading, setLoading] = useState(false);
-    const [secureFields, setSecureFields] = useState({ password: true });
+    const [showPass, setShowPass] = useState(false);
     const navigation = useNavigation();
     const [, dispatch] = useContext(MyUserContext);
 
     const validate = () => {
-        for (var i of userInfo)
-            if (!(i.field in user) || !user[i.field]) {
-                setErr(`Vui lòng nhập ${i.label}!`);
-                return false;
-            }
+        if (!user.username) { setErr('Vui lòng nhập tên đăng nhập!'); return false; }
+        if (!user.password) { setErr('Vui lòng nhập mật khẩu!'); return false; }
         return true;
     };
 
@@ -41,31 +29,21 @@ const Login = () => {
         setErr('');
         try {
             setLoading(true);
-
             let res = await Apis.post(endpoints['login'], { ...user });
             const token = res.data.access_token;
-
-            try { await AsyncStorage.setItem('token', token); } catch (_) {}
-
+            try { await AsyncStorage.setItem('token', token); } catch (ex) { console.error('Loi AsyncStorage:', ex); }
             let u = await authApis(token).get(endpoints['current_user']);
             dispatch({ type: 'LOGIN', payload: { token, user: u.data } });
+            if (u.data.avatar) dispatch({ type: 'SET_AVATAR', payload: u.data.avatar });
         } catch (ex) {
             const errCode = ex.response?.data?.error;
-            if (errCode === 'invalid_grant')
-                setErr('Tài khoản không tồn tại hoặc mật khẩu không đúng!');
-            else if (errCode === 'invalid_client')
-                setErr('Lỗi cấu hình hệ thống, vui lòng liên hệ admin!');
-            else if (!ex.response)
-                setErr('Không thể kết nối đến server!');
-            else
-                setErr('Đăng nhập thất bại, vui lòng thử lại!');
+            if (errCode === 'invalid_grant') setErr('Tài khoản không tồn tại hoặc mật khẩu không đúng!');
+            else if (errCode === 'invalid_client') setErr('Lỗi cấu hình hệ thống, vui lòng liên hệ admin!');
+            else if (!ex.response) setErr('Không thể kết nối đến server!');
+            else setErr('Đăng nhập thất bại, vui lòng thử lại!');
         } finally {
             setLoading(false);
         }
-    };
-
-    const toggleSecure = (field) => {
-        setSecureFields(prev => ({ ...prev, [field]: !prev[field] }));
     };
 
     return (
@@ -90,62 +68,55 @@ const Login = () => {
                                         <Text style={S.subText}>Đăng nhập để tiếp tục</Text>
                                     </View>
 
-                                    <View style={S.form}>
-                                        {userInfo.map((item) => (
-                                            <View key={item.field} style={S.inputContainer}>
-                                                <Text style={S.label}>{item.label}</Text>
-                                                <View style={S.inputWrapper}>
-                                                    <MaterialCommunityIcons
-                                                        name={item.icon}
-                                                        size={20}
-                                                        color="#999"
-                                                        style={S.inputIcon}
-                                                    />
-                                                    <TextInput
-                                                        style={S.input}
-                                                        placeholder={item.placeholder || ''}
-                                                        placeholderTextColor="#999"
-                                                        value={user[item.field] || ''}
-                                                        onChangeText={(v) => setUser({ ...user, [item.field]: v })}
-                                                        secureTextEntry={item.secureTextEntry ? secureFields[item.field] : false}
-                                                        keyboardType={item.keyboardType || 'default'}
-                                                        autoCapitalize="none"
-                                                    />
-                                                    {item.secureTextEntry && (
-                                                        <TouchableOpacity onPress={() => toggleSecure(item.field)}>
-                                                            <MaterialCommunityIcons
-                                                                name={secureFields[item.field] ? 'eye-off' : 'eye'}
-                                                                size={20}
-                                                                color="#999"
-                                                            />
-                                                        </TouchableOpacity>
-                                                    )}
-                                                </View>
-                                            </View>
-                                        ))}
+                                    <Surface style={S.form} elevation={2}>
+                                        <TextInput
+                                            label="Tên đăng nhập"
+                                            value={user.username || ''}
+                                            onChangeText={v => setUser({ ...user, username: v })}
+                                            left={<TextInput.Icon icon="account-circle" />}
+                                            mode="outlined"
+                                            autoCapitalize="none"
+                                            style={[G.textInput, S.input]}
+                                            outlineStyle={G.textInputOutline}
+                                        />
+                                        <TextInput
+                                            label="Mật khẩu"
+                                            value={user.password || ''}
+                                            onChangeText={v => setUser({ ...user, password: v })}
+                                            left={<TextInput.Icon icon="lock" />}
+                                            right={<TextInput.Icon icon={showPass ? 'eye-off' : 'eye'} onPress={() => setShowPass(!showPass)} />}
+                                            secureTextEntry={!showPass}
+                                            mode="outlined"
+                                            autoCapitalize="none"
+                                            style={[G.textInput, S.input]}
+                                            outlineStyle={G.textInputOutline}
+                                        />
 
-                                        <TouchableOpacity
-                                            style={S.forgotBtn}
+                                        <Button
+                                            mode="text"
                                             onPress={() => navigation.navigate('ForgotPassword')}
+                                            style={S.forgotBtn}
+                                            labelStyle={{ color: '#006B3C' }}
                                         >
-                                            <Text style={S.forgotText}>Quên mật khẩu?</Text>
-                                        </TouchableOpacity>
+                                            Quên mật khẩu?
+                                        </Button>
 
-                                        {!!err && <Text style={S.errText}>{err}</Text>}
+                                        <HelperText type="error" visible={!!err} style={{ marginBottom: 4 }}>
+                                            {err}
+                                        </HelperText>
 
-                                        <View style={S.actionSection}>
-                                            <TouchableOpacity
-                                                style={[G.button, loading && S.disabled]}
-                                                onPress={login}
-                                                disabled={loading}
-                                            >
-                                                {loading
-                                                    ? <ActivityIndicator color="#FFF" />
-                                                    : <Text style={G.buttonText}>Đăng Nhập</Text>
-                                                }
-                                            </TouchableOpacity>
-                                        </View>
-                                    </View>
+                                        <Button
+                                            mode="contained"
+                                            onPress={login}
+                                            loading={loading}
+                                            disabled={loading}
+                                            style={S.loginBtn}
+                                            contentStyle={S.loginBtnContent}
+                                            labelStyle={S.loginBtnLabel}
+                                        >
+                                            Đăng Nhập
+                                        </Button>
+                                    </Surface>
 
                                     <View style={S.footer}>
                                         <Text style={S.footerText}>Chưa có tài khoản? </Text>

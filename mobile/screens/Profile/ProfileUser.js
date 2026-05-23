@@ -1,87 +1,115 @@
 import React, { useContext } from 'react';
-import { View, Text, Image, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import * as ImgPicker from 'expo-image-picker';
+import { View, Text, TouchableOpacity } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { Avatar, List, Card, Divider } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { MyUserContext } from '../../configs/Contexts';
+import { authApis, endpoints } from '../../configs/Apis';
+import { useNavigation } from '@react-navigation/native';
 import Header from '../../components/Header';
 import SafeScreen from '../../components/SafeScreen';
+import useHideOnScroll from '../../hooks/useHideOnScroll';
 import S from './Style';
 
 const ProfileUser = () => {
-  const [{ userAvatar }, dispatch] = useContext(MyUserContext);
+  const [{ user, userAvatar, token }, dispatch] = useContext(MyUserContext);
+  const navigation = useNavigation();
+  const { headerStyle, onScroll } = useHideOnScroll();
 
-  const userData = {
-    name: 'Sarah Jenkins',
-    email: 'sarah.jenkins@example.com',
-    level: 12,
-    streak: 45
+  const picker = async () => {
+    let { status } = await ImgPicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') { alert('Quyền truy cập bị từ chối!'); return; }
+    const result = await ImgPicker.launchImageLibraryAsync({ allowsEditing: true, aspect: [1, 1], quality: 0.5 });
+    if (result.canceled) return;
+    try {
+      const img = result.assets[0];
+      const form = new FormData();
+      form.append('avatar', { uri: img.uri, name: 'avatar.jpg', type: 'image/jpeg' });
+      const res = await authApis(token).patch(endpoints['current_user'], form, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      dispatch({ type: 'SET_AVATAR', payload: res.data.avatar });
+    } catch (ex) {
+      alert('Cập nhật ảnh thất bại!');
+    }
   };
 
-  const handleChangeAvatar = () => {
-    const randomId = Math.floor(Math.random() * 1000);
-    const newAvatar = `https://i.pravatar.cc/150?u=${randomId}`;
-    dispatch({ type: 'SET_AVATAR', payload: newAvatar });
-    Alert.alert("Thông báo", "Đã cập nhật ảnh đại diện mới!");
-  };
-
-  const SettingItem = ({ icon, label, rightText, isLast, color = '#333' }) => (
-    <TouchableOpacity style={[S.item, isLast && { borderBottomWidth: 0 }]}>
-      <View style={S.itemLeft}>
-        <View style={S.iconBox}>
-          <MaterialCommunityIcons name={icon} size={22} color="#666" />
-        </View>
-        <Text style={[S.itemLabel, { color }]}>{label}</Text>
-      </View>
-      <View style={S.itemRight}>
-        {rightText && <Text style={S.rightText}>{rightText}</Text>}
-        <MaterialCommunityIcons name="chevron-right" size={20} color="#CCC" />
-      </View>
-    </TouchableOpacity>
-  );
+  const logout = () => dispatch({ type: 'LOGOUT' });
 
   return (
     <SafeScreen>
-      <Header />
-      <ScrollView style={S.container}>
+      <Header headerStyle={headerStyle} />
+      <Animated.ScrollView style={S.container} contentContainerStyle={{ paddingTop: 70 }} onScroll={onScroll} scrollEventThrottle={16}>
+
+        {/* --- Avatar section --- */}
         <View style={S.profileSection}>
-          <View style={S.avatarContainer}>
-            <Image source={{ uri: userAvatar }} style={S.mainAvatar} />
-            <TouchableOpacity style={S.editBadge} onPress={handleChangeAvatar}>
+          <View style={S.avatarWrap}>
+            <Avatar.Image
+              source={{ uri: userAvatar || 'https://i.pravatar.cc/150?u=default' }}
+              size={100}
+            />
+            <TouchableOpacity style={S.editBadge} onPress={picker}>
               <MaterialCommunityIcons name="pencil" size={14} color="#FFF" />
             </TouchableOpacity>
           </View>
-          <Text style={S.userName}>{userData.name}</Text>
-          <Text style={S.userEmail}>{userData.email}</Text>
+          <Text style={S.userName}>{user?.full_name || user?.username}</Text>
+          <Text style={S.userEmail}>{user?.email}</Text>
         </View>
 
-        <View style={S.statsRow}>
-          <View style={S.statCard}>
-            <Text style={S.statLabel}>CẤP ĐỘ</Text>
-            <Text style={[S.statValue, { color: '#006B3C' }]}>{userData.level}</Text>
-          </View>
-          <View style={S.statCard}>
-            <Text style={S.statLabel}>CHUỖI NGÀY</Text>
-            <Text style={S.statValue}>{userData.streak}<Text style={S.statUnit}> ng</Text></Text>
-          </View>
-        </View>
+        {/* --- Tài khoản --- */}
+        <Card style={S.sectionCard}>
+          <List.Subheader style={S.sectionTitle}>TÀI KHOẢN</List.Subheader>
+          <List.Item
+            title="Chỉnh Sửa Hồ Sơ"
+            left={() => <View style={S.iconBox}><MaterialCommunityIcons name="account-outline" size={22} color="#666" /></View>}
+            right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
+            onPress={() => navigation.navigate('EditProfile')}
+          />
+          <Divider />
+          <List.Item
+            title="Ngôn ngữ"
+            description="Tiếng Việt"
+            left={() => <View style={S.iconBox}><MaterialCommunityIcons name="web" size={22} color="#666" /></View>}
+            right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
+          />
+        </Card>
 
-        <View style={S.sectionCard}>
-          <Text style={S.sectionTitle}>TÀI KHOẢN</Text>
-          <SettingItem icon="account-outline" label="Chỉnh Sửa Hồ Sơ" />
-          <SettingItem icon="web" label="Ngôn ngữ" rightText="Tiếng Việt" isLast />
-        </View>
+        {/* --- Tùy chọn --- */}
+        <Card style={S.sectionCard}>
+          <List.Subheader style={S.sectionTitle}>TÙY CHỌN</List.Subheader>
+          <List.Item
+            title="Thông Báo"
+            left={() => <View style={S.iconBox}><MaterialCommunityIcons name="bell-outline" size={22} color="#666" /></View>}
+            right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
+          />
+          <Divider />
+          <List.Item
+            title="Quyền Riêng Tư & Bảo Mật"
+            left={() => <View style={S.iconBox}><MaterialCommunityIcons name="shield-lock-outline" size={22} color="#666" /></View>}
+            right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
+          />
+        </Card>
 
-        <View style={S.sectionCard}>
-          <Text style={S.sectionTitle}>TÙY CHỌN</Text>
-          <SettingItem icon="bell-outline" label="Thông Báo" />
-          <SettingItem icon="shield-lock-outline" label="Quyền Riêng Tư & Bảo Mật" isLast />
-        </View>
+        {/* --- Hỗ trợ --- */}
+        <Card style={[S.sectionCard, { marginBottom: 30 }]}>
+          <List.Subheader style={S.sectionTitle}>HỖ TRỢ</List.Subheader>
+          <List.Item
+            title="Trung Tâm Trợ Giúp"
+            left={() => <View style={S.iconBox}><MaterialCommunityIcons name="help-circle-outline" size={22} color="#666" /></View>}
+            right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
+          />
+          <Divider />
+          <List.Item
+            title="Đăng Xuất"
+            titleStyle={{ color: '#D32F2F' }}
+            left={() => <View style={S.iconBox}><MaterialCommunityIcons name="logout" size={22} color="#D32F2F" /></View>}
+            right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
+            onPress={logout}
+          />
+        </Card>
 
-        <View style={S.sectionCard}>
-          <Text style={S.sectionTitle}>HỖ TRỢ</Text>
-          <SettingItem icon="help-circle-outline" label="Trung Tâm Trợ Giúp" />
-          <SettingItem icon="logout" label="Đăng Xuất" color="#D32F2F" isLast />
-        </View>
-      </ScrollView>
+      </Animated.ScrollView>
     </SafeScreen>
   );
 };
