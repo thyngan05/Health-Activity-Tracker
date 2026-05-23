@@ -3,8 +3,21 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { PaperProvider, MD3LightTheme } from 'react-native-paper';
 
 import { MyUserProvider, MyUserContext } from './configs/Contexts';
+
+const paperTheme = {
+  ...MD3LightTheme,
+  colors: {
+    ...MD3LightTheme.colors,
+    primary: '#006B3C',
+    onPrimary: '#FFFFFF',
+    secondary: '#1976D2',
+    background: '#F8F9FA',
+    surface: '#FFFFFF',
+  },
+};
 
 import Splash          from './screens/User/Splash';
 import Login           from './screens/User/Login';
@@ -18,10 +31,12 @@ import WorkoutDetail from './screens/Workout/WorkoutDetail';
 import Meals         from './screens/Nutrition/Meals';
 import Vitality      from './screens/Journal/Vitality';
 import Reminders     from './screens/Reminder/Reminders';
-import Experts       from './screens/Expert/Experts';
-import ExpertProfile from './screens/Expert/ExpertProfile';
-import Chat          from './screens/Expert/Chat';
+import Experts         from './screens/Expert/Experts';
+import ExpertProfile   from './screens/Expert/ExpertProfile';
+import ExpertDashboard from './screens/Expert/ExpertDashboard';
+import Chat            from './screens/Expert/Chat';
 import ProfileUser   from './screens/Profile/ProfileUser';
+import EditProfile   from './screens/Profile/EditProfile';
 
 const Stack = createStackNavigator();
 const Tab   = createBottomTabNavigator();
@@ -44,14 +59,15 @@ const AuthStack = () => (
 
 const HomeStack = () => (
   <Stack.Navigator screenOptions={stackOptions}>
-    <Stack.Screen name="Home"          component={Home} />
-    <Stack.Screen name="WaterIntake"   component={WaterIntake} />
-    <Stack.Screen name="ProfileHealth" component={ProfileHealth} />
-    <Stack.Screen name="HealthHistory" component={HealthHistory} />
-    <Stack.Screen name="Reminders"     component={Reminders} />
-    <Stack.Screen name="Experts"       component={Experts} />
-    <Stack.Screen name="ExpertProfile" component={ExpertProfile} />
-    <Stack.Screen name="Chat"          component={Chat} />
+    <Stack.Screen name="Home"            component={Home} />
+    <Stack.Screen name="WaterIntake"     component={WaterIntake} />
+    <Stack.Screen name="ProfileHealth"   component={ProfileHealth} />
+    <Stack.Screen name="HealthHistory"   component={HealthHistory} />
+    <Stack.Screen name="Reminders"       component={Reminders} />
+    <Stack.Screen name="Experts"         component={Experts} />
+    <Stack.Screen name="ExpertProfile"   component={ExpertProfile} />
+    <Stack.Screen name="ExpertDashboard" component={ExpertDashboard} />
+    <Stack.Screen name="Chat"            component={Chat} />
   </Stack.Navigator>
 );
 
@@ -76,6 +92,14 @@ const VitalityStack = () => (
 const ProfileStack = () => (
   <Stack.Navigator screenOptions={stackOptions}>
     <Stack.Screen name="ProfileUser" component={ProfileUser} />
+    <Stack.Screen name="EditProfile" component={EditProfile} />
+  </Stack.Navigator>
+);
+
+const ExpertMgmtStack = () => (
+  <Stack.Navigator screenOptions={stackOptions}>
+    <Stack.Screen name="ExpertDashboard" component={ExpertDashboard} />
+    <Stack.Screen name="Chat"            component={Chat} />
   </Stack.Navigator>
 );
 
@@ -83,42 +107,29 @@ const tabIcon = (name) => ({ color, size }) => (
   <MaterialCommunityIcons name={name} size={size} color={color} />
 );
 
-const UserTabs = () => (
-  <Tab.Navigator
-    screenOptions={{
-      headerShown: false,
-      tabBarActiveTintColor: ACTIVE_COLOR,
-      tabBarInactiveTintColor: INACTIVE_COLOR,
-      tabBarStyle: { paddingBottom: 5, height: 60 },
-    }}
-  >
-    <Tab.Screen
-      name="HomeTab"
-      component={HomeStack}
-      options={{ title: 'Home', tabBarIcon: tabIcon('home') }}
-    />
-    <Tab.Screen
-      name="WorkoutTab"
-      component={WorkoutStack}
-      options={{ title: 'Workouts', tabBarIcon: tabIcon('dumbbell') }}
-    />
-    <Tab.Screen
-      name="NutritionTab"
-      component={NutritionStack}
-      options={{ title: 'Meals', tabBarIcon: tabIcon('silverware-fork-knife') }}
-    />
-    <Tab.Screen
-      name="VitalityTab"
-      component={VitalityStack}
-      options={{ title: 'Vitality', tabBarIcon: tabIcon('chart-box') }}
-    />
-    <Tab.Screen
-      name="ProfileTab"
-      component={ProfileStack}
-      options={{ title: 'Profile', tabBarIcon: tabIcon('account') }}
-    />
-  </Tab.Navigator>
-);
+const UserTabs = () => {
+  const [{ user }] = useContext(MyUserContext);
+  const isExpert = user?.role === 'expert';
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: ACTIVE_COLOR,
+        tabBarInactiveTintColor: INACTIVE_COLOR,
+        tabBarStyle: { paddingBottom: 5, height: 60 },
+      }}
+    >
+      <Tab.Screen name="HomeTab"      component={HomeStack}      options={{ title: 'Home',     tabBarIcon: tabIcon('home') }} />
+      <Tab.Screen name="WorkoutTab"   component={WorkoutStack}   options={{ title: 'Workouts', tabBarIcon: tabIcon('dumbbell') }} />
+      <Tab.Screen name="NutritionTab" component={NutritionStack} options={{ title: 'Meals',    tabBarIcon: tabIcon('silverware-fork-knife') }} />
+      <Tab.Screen name="VitalityTab"  component={VitalityStack}  options={{ title: 'Vitality', tabBarIcon: tabIcon('chart-box') }} />
+      {isExpert && (
+        <Tab.Screen name="ExpertMgmtTab" component={ExpertMgmtStack} options={{ title: 'Kết Nối', tabBarIcon: tabIcon('account-group') }} />
+      )}
+      <Tab.Screen name="ProfileTab"   component={ProfileStack}   options={{ title: 'Profile',  tabBarIcon: tabIcon('account') }} />
+    </Tab.Navigator>
+  );
+};
 
 const RootNavigator = () => {
   const [{ token }] = useContext(MyUserContext);
@@ -127,10 +138,12 @@ const RootNavigator = () => {
 
 export default function App() {
   return (
-    <MyUserProvider>
-      <NavigationContainer>
-        <RootNavigator />
-      </NavigationContainer>
-    </MyUserProvider>
+    <PaperProvider theme={paperTheme}>
+      <MyUserProvider>
+        <NavigationContainer>
+          <RootNavigator />
+        </NavigationContainer>
+      </MyUserProvider>
+    </PaperProvider>
   );
 }

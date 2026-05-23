@@ -5,7 +5,7 @@ from .models import User, ExpertProfile, UserExpertConnection, ChatMessage
 class SimpleUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['first_name', 'last_name', 'avatar']
+        fields = ['first_name', 'last_name', 'avatar', 'phone']
 
 
 class UserSerializer(SimpleUserSerializer):
@@ -94,6 +94,15 @@ class UserExpertConnectionSerializer(serializers.ModelSerializer):
             'expert': {'read_only': True},
             'ended_at': {'read_only': True},
         }
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data['user'] = {
+            'id': instance.user.id,
+            'full_name': instance.user.full_name or instance.user.username,
+            'avatar': instance.user.avatar.url if instance.user.avatar else None,
+        }
+        return data
 
     def validate(self, data):
         new_status = data.get('status')

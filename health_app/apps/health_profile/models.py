@@ -29,7 +29,10 @@ class HealthProfile(BaseModel):
     gender           = models.CharField(max_length=10, choices=Gender.choices, null=True, blank=True)
     goal             = models.CharField(max_length=10, choices=Goal.choices, null=True, blank=True)
     activity_level   = models.CharField(max_length=15, choices=ActivityLevel.choices, null=True, blank=True)
-    target_weight_kg = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    target_weight_kg    = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    daily_steps_goal    = models.IntegerField(default=10000)
+    daily_water_goal_ml = models.IntegerField(default=2500)
+    daily_calories_goal = models.IntegerField(default=500)
 
     #thuoc tinh truy xuat
     @property
