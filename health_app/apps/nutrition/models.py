@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db import models
 
 from apps.base.models import BaseModel
@@ -71,12 +73,31 @@ class Meal(BaseModel):
 
 class MealFoodItem(BaseModel):
     meal       = models.ForeignKey(Meal, on_delete=models.CASCADE, related_name='food_items')
-    food_item  = models.ForeignKey(FoodItem, on_delete=models.CASCADE, related_name='meal_food_items')
+    # food_item FK is optional — used when picking from catalog (auto-calc macros)
+    food_item  = models.ForeignKey(FoodItem, on_delete=models.CASCADE,
+                                   null=True, blank=True, related_name='meal_food_items')
+    # food_name is always stored (copied from catalog or entered manually)
+    food_name  = models.CharField(max_length=150, blank=True, default='')
     quantity_g = models.DecimalField(max_digits=7, decimal_places=2, default=100)
     calories   = models.IntegerField(default=0)
     protein_g  = models.DecimalField(max_digits=6, decimal_places=2, default=0)
     carb_g     = models.DecimalField(max_digits=6, decimal_places=2, default=0)
     fat_g      = models.DecimalField(max_digits=6, decimal_places=2, default=0)
 
+    def save(self, *args, **kwargs):
+        if self.food_item_id:
+            # Catalog lookup → auto-calc macros from food_item × quantity
+            fi = self.food_item
+            q  = Decimal(str(self.quantity_g)) / Decimal('100')
+            if not self.food_name:
+                self.food_name = fi.food_name
+            self.calories  = int(fi.calories_per_100g * q)
+            self.protein_g = (fi.protein_per_100g * q).quantize(Decimal('0.01'))
+            self.carb_g    = (fi.carb_per_100g    * q).quantize(Decimal('0.01'))
+            self.fat_g     = (fi.fat_per_100g     * q).quantize(Decimal('0.01'))
+        # Manual entry: food_name + macros already set by caller — no override needed
+        super().save(*args, **kwargs)
+
     def __str__(self):
-        return f"{self.food_item.food_name} x{self.quantity_g}g (meal {self.meal_id})"
+        name = self.food_name or (self.food_item.food_name if self.food_item_id else '?')
+        return f"{name} (meal {self.meal_id})"

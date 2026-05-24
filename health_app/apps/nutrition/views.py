@@ -1,4 +1,4 @@
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 from rest_framework import viewsets, generics, permissions, status, filters
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -22,8 +22,12 @@ class NutritionPlanViewSet(ExpertPlanMixin, SoftDeleteMixin, PartialUpdateMixin,
     serializer_class   = serializers.NutritionPlanListSerializer
 
     def get_queryset(self):
+        food_qs = MealFoodItem.objects.filter(active=True).select_related('food_item')
+        meal_qs = Meal.objects.filter(active=True).prefetch_related(
+            Prefetch('food_items', queryset=food_qs)
+        )
         return self.get_expert_queryset(NutritionPlan.objects).prefetch_related(
-            Prefetch('meals', queryset=Meal.objects.filter(active=True))
+            Prefetch('meals', queryset=meal_qs)
         )
 
     def get_serializer_class(self):
@@ -55,11 +59,18 @@ class MealViewSet(SoftDeleteMixin, PartialUpdateMixin,
     serializer_class   = serializers.MealDetailSerializer
 
     def get_queryset(self):
-        return Meal.objects.filter(
-            nutrition_plan__user=self.request.user, active=True
-        ).prefetch_related(
-            Prefetch('food_items', queryset=MealFoodItem.objects.filter(active=True).select_related('food_item'))
+        user     = self.request.user
+        food_qs  = MealFoodItem.objects.filter(active=True).select_related('food_item')
+        base     = Meal.objects.filter(active=True).prefetch_related(
+            Prefetch('food_items', queryset=food_qs)
         )
+        if user.role == 'expert':
+            # Expert can manage meals inside their own plans + their clients' plans
+            return base.filter(
+                Q(nutrition_plan__user=user) |
+                Q(nutrition_plan__expert__user=user)
+            )
+        return base.filter(nutrition_plan__user=user)
 
     @action(methods=['post'], url_path='foods', detail=True)
     def add_food(self, request, pk=None):
