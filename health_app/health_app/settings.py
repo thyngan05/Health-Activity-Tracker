@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -146,3 +147,7 @@ OAUTH2_PROVIDER = {
 }
 
 CORS_ALLOW_ALL_ORIGINS = True
+
+# ── Gemini AI ─────────────────────────────────────────────────────────────────
+# Lấy key miễn phí tại https://aistudio.google.com → Get API key → Create API key
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', 'AIzaSyAfGjaW8pcQ6thlT9jk1QDMLGJxwRkfUSY')

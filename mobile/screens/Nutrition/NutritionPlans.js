@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext, useCallback } from 'react';
 import {
     View, Text, FlatList, TouchableOpacity,
-    Modal, ScrollView, ActivityIndicator,
+    Modal, ScrollView, ActivityIndicator, Alert,
 } from 'react-native';
 import { Card, FAB, TextInput, Button, Divider } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -64,9 +64,31 @@ const NutritionPlans = () => {
         loadPlans(1);
     }, [loadPlans]));
 
-    useEffect(() => { if (page > 1) loadPlans(page); }, [page]);
+    useEffect(() => { if (page > 1) loadPlans(page); }, [page, loadPlans]);
 
     const loadMore = () => { if (hasMore && !loading) setPage(p => p + 1); };
+
+    const deletePlan = useCallback((planId, planName) => {
+        Alert.alert(
+            'Xóa kế hoạch',
+            `Xóa "${planName}"? Hành động này không thể hoàn tác.`,
+            [
+                { text: 'Hủy', style: 'cancel' },
+                {
+                    text: 'Xóa', style: 'destructive',
+                    onPress: async () => {
+                        try {
+                            await authApis(token).delete(endpoints['nutrition_plan_detail'](planId));
+                            setPlans(prev => prev.filter(p => p.id !== planId));
+                        } catch (ex) {
+                            Alert.alert('Lỗi', 'Không thể xóa kế hoạch.');
+                            console.error('deletePlan:', ex?.response?.data || ex);
+                        }
+                    },
+                },
+            ],
+        );
+    }, [token]);
 
     // ── Create plan modal ────────────────────────────────────────────────────
     const [modalVisible, setModalVisible] = useState(false);
@@ -130,10 +152,18 @@ const NutritionPlans = () => {
             >
                 <Card style={{ marginBottom: 12 }}>
                     <Card.Content>
-                        {/* Plan name */}
-                        <Text style={{ fontSize: 16, fontWeight: 'bold', marginBottom: 6 }} numberOfLines={1}>
-                            {item.plan_name}
-                        </Text>
+                        {/* Plan name + delete */}
+                        <View style={[G.rowBetween, { marginBottom: 6 }]}>
+                            <Text style={{ fontSize: 16, fontWeight: 'bold', flex: 1 }} numberOfLines={1}>
+                                {item.plan_name}
+                            </Text>
+                            <TouchableOpacity
+                                onPress={() => deletePlan(item.id, item.plan_name)}
+                                hitSlop={{ top: 8, bottom: 8, left: 12, right: 8 }}
+                            >
+                                <MaterialCommunityIcons name="trash-can-outline" size={20} color="#C62828" />
+                            </TouchableOpacity>
+                        </View>
 
                         {/* Goal + calories */}
                         <View style={G.rowCenter}>

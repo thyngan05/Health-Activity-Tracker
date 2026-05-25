@@ -1,19 +1,12 @@
 from django.db.models import Prefetch, Q
-from rest_framework import viewsets, generics, permissions, status, filters
+from rest_framework import viewsets, generics, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from apps.base.mixins import ExpertPlanMixin, SoftDeleteMixin, PartialUpdateMixin
-from .models import NutritionPlan, Meal, MealFoodItem, FoodItem
+from .models import NutritionPlan, Meal
 from . import serializers
-
-
-class FoodItemViewSet(viewsets.ViewSet, generics.ListAPIView, generics.RetrieveAPIView):
-    queryset           = FoodItem.objects.filter(active=True)
-    serializer_class   = serializers.FoodItemSerializer
-    permission_classes = [permissions.IsAuthenticated]
-    filter_backends    = [filters.SearchFilter]
-    search_fields      = ['food_name']
+from .ai_utils import suggest_meal_plan
 
 
 class NutritionPlanViewSet(ExpertPlanMixin, SoftDeleteMixin, PartialUpdateMixin,
@@ -22,10 +15,7 @@ class NutritionPlanViewSet(ExpertPlanMixin, SoftDeleteMixin, PartialUpdateMixin,
     serializer_class   = serializers.NutritionPlanListSerializer
 
     def get_queryset(self):
-        food_qs = MealFoodItem.objects.filter(active=True).select_related('food_item')
-        meal_qs = Meal.objects.filter(active=True).prefetch_related(
-            Prefetch('food_items', queryset=food_qs)
-        )
+        meal_qs = Meal.objects.filter(active=True)
         return self.get_expert_queryset(NutritionPlan.objects).prefetch_related(
             Prefetch('meals', queryset=meal_qs)
         )
@@ -40,6 +30,25 @@ class NutritionPlanViewSet(ExpertPlanMixin, SoftDeleteMixin, PartialUpdateMixin,
         s.is_valid(raise_exception=True)
         plan = s.save(**self.resolve_owner_kwargs(s.validated_data))
         return Response(serializers.NutritionPlanDetailSerializer(plan).data, status=status.HTTP_201_CREATED)
+
+    @action(methods=['post'], url_path='suggest', detail=True)
+    def suggest(self, request, pk=None):
+        """
+        POST /nutritions/plans/{id}/suggest/
+        Body (tuỳ chọn): { "day_of_week": "Mon" }
+        Gọi Gemini AI để gợi ý thực đơn.
+        """
+        plan        = self.get_object()
+        day_of_week = request.data.get('day_of_week')
+
+        try:
+            data = suggest_meal_plan(request.user, plan, day_of_week)
+            return Response(data, status=status.HTTP_200_OK)
+        except RuntimeError as ex:
+            return Response({'error': str(ex)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        except Exception as ex:
+            return Response({'error': f'AI không thể tạo gợi ý: {str(ex)}'},
+                            status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @action(methods=['get', 'post'], url_path='meals', detail=True)
     def meals(self, request, pk=None):
@@ -59,36 +68,11 @@ class MealViewSet(SoftDeleteMixin, PartialUpdateMixin,
     serializer_class   = serializers.MealDetailSerializer
 
     def get_queryset(self):
-        user     = self.request.user
-        food_qs  = MealFoodItem.objects.filter(active=True).select_related('food_item')
-        base     = Meal.objects.filter(active=True).prefetch_related(
-            Prefetch('food_items', queryset=food_qs)
-        )
+        user = self.request.user
+        base = Meal.objects.filter(active=True)
         if user.role == 'expert':
-            # Expert can manage meals inside their own plans + their clients' plans
             return base.filter(
                 Q(nutrition_plan__user=user) |
                 Q(nutrition_plan__expert__user=user)
             )
         return base.filter(nutrition_plan__user=user)
-
-    @action(methods=['post'], url_path='foods', detail=True)
-    def add_food(self, request, pk=None):
-        meal = self.get_object()
-        s = serializers.MealFoodItemSerializer(data=request.data)
-        s.is_valid(raise_exception=True)
-        fi = s.save(meal=meal)
-        return Response(serializers.MealFoodItemSerializer(fi).data, status=status.HTTP_201_CREATED)
-
-    @action(methods=['patch', 'delete'], url_path='foods/(?P<fi_id>[^/.]+)', detail=True)
-    def manage_food(self, request, pk=None, fi_id=None):
-        meal = self.get_object()
-        fi = generics.get_object_or_404(MealFoodItem, pk=fi_id, meal=meal, active=True)
-        if request.method == 'DELETE':
-            fi.active = False
-            fi.save()
-            return Response(status=status.HTTP_204_NO_CONTENT)
-        s = serializers.MealFoodItemSerializer(fi, data=request.data, partial=True)
-        s.is_valid(raise_exception=True)
-        fi = s.save()
-        return Response(serializers.MealFoodItemSerializer(fi).data, status=status.HTTP_200_OK)

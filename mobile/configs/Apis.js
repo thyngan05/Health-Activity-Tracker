@@ -37,10 +37,9 @@ export const endpoints = {
     // NUTRITION
     'nutrition_plans':       '/nutritions/plans/',
     'nutrition_plan_detail': (planId)         => `/nutritions/plans/${planId}/`,
-    'meals':                 (planId)         => `/nutritions/plans/${planId}/meals/`,
-    'meal_detail':           (mealId)         => `/nutritions/meals/${mealId}/`,
-    'meal_foods':            (mealId)         => `/nutritions/meals/${mealId}/foods/`,
-    'meal_food_detail':      (mealId, fiId)   => `/nutritions/meals/${mealId}/foods/${fiId}/`,
+    'meals':             (planId) => `/nutritions/plans/${planId}/meals/`,
+    'meal_detail':       (mealId) => `/nutritions/meals/${mealId}/`,
+    'nutrition_suggest': (planId) => `/nutritions/plans/${planId}/suggest/`,
     // JOURNAL
     'journals': '/journals/',
     'journal_detail':(journalId) => `/journals/${journalId}/`,

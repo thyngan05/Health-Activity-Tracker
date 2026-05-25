@@ -15,7 +15,10 @@ class HealthProfileSerializer(serializers.ModelSerializer):
 class HealthProfileDetailSerializer(HealthProfileSerializer):
     class Meta:
         model  = HealthProfileSerializer.Meta.model
-        fields = HealthProfileSerializer.Meta.fields + ['date_of_birth', 'gender', 'target_weight_kg', 'created_date']
+        fields = HealthProfileSerializer.Meta.fields + [
+            'date_of_birth', 'gender', 'target_weight_kg',
+            'medical_conditions', 'created_date',
+        ]
 
 
 class DailyTrackingListSerializer(serializers.ModelSerializer):

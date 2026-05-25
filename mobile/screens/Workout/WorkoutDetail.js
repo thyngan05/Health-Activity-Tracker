@@ -37,29 +37,30 @@ const WorkoutDetail = () => {
     return (
         <SafeScreen>
             <Header headerStyle={headerStyle} />
-            <View style={[G.subHeader, { marginTop: 70 }]}>
-                <TouchableOpacity onPress={() => navigation.goBack()} style={G.backBtn}>
-                    <MaterialCommunityIcons name="chevron-left" size={28} color="#00B894" />
-                    <Text style={S.headerTitle}>Sức Mạnh Thân Trên</Text>
-                </TouchableOpacity>
-            </View>
-
-            {/* Calendar */}
-            <View style={S.calendarContainer}>
-                {days.map((item, index) => (
-                    <TouchableOpacity
-                        key={index}
-                        style={[S.dayCard, item.selected && S.dayCardActive]}
-                        onPress={() => setDays(days.map((d, i) => ({ ...d, selected: i === index })))}
-                    >
-                        <Text style={[S.dayText, item.selected && S.dayTextActive]}>{item.day}</Text>
-                        <Text style={[S.dateText, item.selected && S.dateTextActive]}>{item.date}</Text>
-                        {item.dot && !item.selected && <View style={S.dot} />}
+            <Animated.ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[G.scrollContent, { paddingTop: 70 }]} onScroll={onScroll} scrollEventThrottle={16}>
+                {/* ── Title / Back button — scrolls with content ── */}
+                <View style={[G.subHeader, { marginHorizontal: -20, marginBottom: 4 }]}>
+                    <TouchableOpacity onPress={() => navigation.goBack()} style={G.backBtn}>
+                        <MaterialCommunityIcons name="chevron-left" size={28} color="#00B894" />
+                        <Text style={S.headerTitle}>Sức Mạnh Thân Trên</Text>
                     </TouchableOpacity>
-                ))}
-            </View>
+                </View>
 
-            <Animated.ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={G.scrollContent} onScroll={onScroll} scrollEventThrottle={16}>
+                {/* ── Calendar — scrolls with content ── */}
+                <View style={[S.calendarContainer, { marginHorizontal: -20 }]}>
+                    {days.map((item, index) => (
+                        <TouchableOpacity
+                            key={index}
+                            style={[S.dayCard, item.selected && S.dayCardActive]}
+                            onPress={() => setDays(days.map((d, i) => ({ ...d, selected: i === index })))}
+                        >
+                            <Text style={[S.dayText, item.selected && S.dayTextActive]}>{item.day}</Text>
+                            <Text style={[S.dateText, item.selected && S.dateTextActive]}>{item.date}</Text>
+                            {item.dot && !item.selected && <View style={S.dot} />}
+                        </TouchableOpacity>
+                    ))}
+                </View>
+
                 <View style={S.infoSection}>
                     <Text style={S.categoryTitle}>Ngực & Tay Sau</Text>
                     <View style={S.metaRow}>
