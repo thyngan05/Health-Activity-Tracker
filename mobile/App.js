@@ -1,42 +1,31 @@
-import React, { useContext, useReducer } from 'react';
+import React, { useContext } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PaperProvider, MD3LightTheme } from 'react-native-paper';
-
 import { MyUserProvider, MyUserContext } from './configs/Contexts';
 
-const paperTheme = {
-  ...MD3LightTheme,
-  colors: {
-    ...MD3LightTheme.colors,
-    primary: '#006B3C',
-    onPrimary: '#FFFFFF',
-    secondary: '#1976D2',
-    background: '#F8F9FA',
-    surface: '#FFFFFF',
-  },
-};
-
+// Import các màn hình
 import Splash          from './screens/User/Splash';
 import Login           from './screens/User/Login';
 import Register        from './screens/User/Register';
 import ForgotPassword  from './screens/User/ForgotPassword';
-import Home          from './screens/Home/Home';
-import WaterIntake   from './screens/Health/WaterIntake';
-import ProfileHealth from './screens/Health/ProfileHealth';
-import HealthHistory from './screens/Health/HealthHistory';
-import WorkoutDetail from './screens/Workout/WorkoutDetail';
-import Meals         from './screens/Nutrition/Meals';
-import Vitality      from './screens/Journal/Vitality';
-import Reminders     from './screens/Reminder/Reminders';
+import Home            from './screens/Home/Home';
+import WaterIntake     from './screens/Health/WaterIntake';
+import ProfileHealth   from './screens/Health/ProfileHealth';
+import HealthHistory   from './screens/Health/HealthHistory';
+import WorkoutList     from './screens/Workout/WorkoutList';
+import WorkoutDetail   from './screens/Workout/WorkoutDetail';
+import Meals           from './screens/Nutrition/Meals';
+import Vitality        from './screens/Journal/Vitality';
+import Reminders       from './screens/Reminder/Reminders';
 import Experts         from './screens/Expert/Experts';
 import ExpertProfile   from './screens/Expert/ExpertProfile';
 import ExpertDashboard from './screens/Expert/ExpertDashboard';
 import Chat            from './screens/Expert/Chat';
-import ProfileUser   from './screens/Profile/ProfileUser';
-import EditProfile   from './screens/Profile/EditProfile';
+import ProfileUser     from './screens/Profile/ProfileUser';
+import EditProfile     from './screens/Profile/EditProfile';
 
 const Stack = createStackNavigator();
 const Tab   = createBottomTabNavigator();
@@ -71,8 +60,10 @@ const HomeStack = () => (
   </Stack.Navigator>
 );
 
+// Đã tối ưu WorkoutStack: Loại bỏ ExerciseDetail
 const WorkoutStack = () => (
   <Stack.Navigator screenOptions={stackOptions}>
+    <Stack.Screen name="WorkoutList"   component={WorkoutList} />
     <Stack.Screen name="WorkoutDetail" component={WorkoutDetail} />
   </Stack.Navigator>
 );
@@ -134,6 +125,18 @@ const UserTabs = () => {
 const RootNavigator = () => {
   const [{ token }] = useContext(MyUserContext);
   return token ? <UserTabs /> : <AuthStack />;
+};
+
+const paperTheme = {
+  ...MD3LightTheme,
+  colors: {
+    ...MD3LightTheme.colors,
+    primary: '#006B3C',
+    onPrimary: '#FFFFFF',
+    secondary: '#1976D2',
+    background: '#F8F9FA',
+    surface: '#FFFFFF',
+  },
 };
 
 export default function App() {

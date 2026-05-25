@@ -88,7 +88,7 @@ DATABASES = {
     }
 }
 CLIENT_ID = 'p3Ufo4VJPCmrQSHp2a9X3WDuEUz1Tezfjue7ucoQ'
-CLIENT_SECRET ='RKoHBOhRyvegQaeEOJuA1CV2LLWeTbWQwBpVcHExqVo1EAFzJ5NgnMnsn5HzU9fvxJMoMCwdiUVLDPnngaOMVKz1b6hRxpX3YlZU0gAu4ZgLDy8KWFmuAdYZaXnJ0L0f'#access_token": "WShFAX8JzAhvkr9QWnT8FRiIGzPFip"
+CLIENT_SECRET ='RKoHBOhRyvegQaeEOJuA1CV2LLWeTbWQwBpVcHExqVo1EAFzJ5NgnMnsn5HzU9fvxJMoMCwdiUVLDPnngaOMVKz1b6hRxpX3YlZU0gAu4ZgLDy8KWFmuAdYZaXnJ0L0f'
 #"refresh_token": "BRJrlk8uYoJoOjbMWWLRYD8NnXsC4P"
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},

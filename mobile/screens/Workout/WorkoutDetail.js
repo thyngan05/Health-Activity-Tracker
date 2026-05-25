@@ -1,119 +1,107 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
-import Animated from 'react-native-reanimated';
-import { Card, Chip, FAB } from 'react-native-paper';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
-import Header from '../../components/Header';
+import React, { useState, useEffect, useContext } from 'react';
+import { FlatList, View } from 'react-native';
+import { Card, ActivityIndicator, Text, Button, Chip, IconButton } from 'react-native-paper';
+import { authApis, endpoints } from '../../configs/Apis';
+import { MyUserContext } from '../../configs/Contexts';
 import SafeScreen from '../../components/SafeScreen';
-import useHideOnScroll from '../../hooks/useHideOnScroll';
-import G from '../../styles/Styles';
-import S from './Style';
 
-const WorkoutDetail = () => {
-    const navigation = useNavigation();
-    const { headerStyle, onScroll } = useHideOnScroll();
+const WorkoutDetail = ({ route }) => {
+    const { planId } = route.params;
+    const [planDetail, setPlanDetail] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [selectedDay, setSelectedDay] = useState('Mon');
+    const [userState] = useContext(MyUserContext);
 
-    const generateDays = () => {
-        const today = new Date();
-        return Array.from({ length: 5 }, (_, i) => {
-            const d = new Date(); d.setDate(today.getDate() + (i - 1));
-            return {
-                day: d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase(),
-                date: d.getDate().toString(),
-                selected: i === 1,
-                dot: Math.random() > 0.7,
-            };
-        });
+    useEffect(() => {
+        loadPlanDetail();
+    }, [planId]);
+
+    const loadPlanDetail = async () => {
+        setLoading(true);
+        try {
+            const res = await authApis(userState.token).get(endpoints['workout_plan_detail'](planId));
+            setPlanDetail(res.data);
+        } catch (ex) {
+            console.error("Lỗi lấy chi tiết:", ex);
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const [days, setDays] = useState(generateDays());
-    const [exercises] = useState([
-        { id: '1', name: 'Đẩy Tạ Nằm',    tags: ['Ngực', 'Đa khớp'],       sets: '4', reps: '8-10',  rest: '90s', image: require('../../assets/images/bench-press.png') },
-        { id: '2', name: 'Đẩy Tạ Nghiêng', tags: ['Ngực Trên', 'Đơn khớp'], sets: '3', reps: '10-12', rest: '60s', image: require('../../assets/images/dumbbell-man.png') },
-        { id: '3', name: 'Kéo Xuống Tay Sau', tags: ['Tay Sau', 'Cáp'],     sets: '3', reps: '12-15', rest: '45s', image: require('../../assets/images/blue-dumbbell.png') },
-    ]);
+    const startWorkoutSession = async () => {
+        try {
+            setLoading(true);
+            await authApis(userState.token).post(endpoints['plan_sessions'](planId), {
+                plan_id: planId,
+                note: "Bắt đầu buổi tập từ app"
+            });
+            alert("Bắt đầu buổi tập thành công!");
+        } catch (ex) {
+            console.error("Lỗi:", ex);
+            alert("Không thể bắt đầu buổi tập!");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const deleteExercise = async (peId) => {
+        try {
+            // Đảm bảo tên endpoint trong Apis.js là 'plan_exercise_detail'
+            await authApis(userState.token).delete(endpoints['plan_exercise_detail'](planId, peId));
+            alert("Đã xóa bài tập!");
+            loadPlanDetail(); // Tự reload lại danh sách sau khi xóa
+        } catch (err) {
+            alert("Lỗi xóa bài tập!");
+        }
+    };
+    const createNewPlan = async (data) => {
+    // data = { "name": "...", "goal": "..." }
+    await authApis(userState.token).post(endpoints['create_plan'], data);
+    };
+    const updateExerciseInPlan = async (planId, peId, data) => {
+    // data = { "sets": 4, "reps": 12 }
+    await authApis(userState.token).patch(endpoints['plan_exercise_detail'](planId, peId), data);
+    };
+    const loadWorkoutSessions = async () => {
+    const res = await authApis(userState.token).get(endpoints['workout_sessions_list']);
+    console.log("Lịch sử tập:", res.data);
+    };
+
+
+    const exercises = planDetail?.plan_exercises || [];
+    const filteredExercises = exercises.filter(e => e.day_of_week === selectedDay);
+
+    if (loading) return <SafeScreen><ActivityIndicator style={{marginTop: 50}} /></SafeScreen>;
 
     return (
         <SafeScreen>
-            <Header headerStyle={headerStyle} />
-            <View style={[G.subHeader, { marginTop: 70 }]}>
-                <TouchableOpacity onPress={() => navigation.goBack()} style={G.backBtn}>
-                    <MaterialCommunityIcons name="chevron-left" size={28} color="#00B894" />
-                    <Text style={S.headerTitle}>Sức Mạnh Thân Trên</Text>
-                </TouchableOpacity>
-            </View>
+            <Button icon="play" mode="contained" style={{margin: 10}} onPress={startWorkoutSession}>
+                Bắt đầu tập
+            </Button>
 
-            {/* Calendar */}
-            <View style={S.calendarContainer}>
-                {days.map((item, index) => (
-                    <TouchableOpacity
-                        key={index}
-                        style={[S.dayCard, item.selected && S.dayCardActive]}
-                        onPress={() => setDays(days.map((d, i) => ({ ...d, selected: i === index })))}
-                    >
-                        <Text style={[S.dayText, item.selected && S.dayTextActive]}>{item.day}</Text>
-                        <Text style={[S.dateText, item.selected && S.dateTextActive]}>{item.date}</Text>
-                        {item.dot && !item.selected && <View style={S.dot} />}
-                    </TouchableOpacity>
+            <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', margin: 5}}>
+                {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
+                    <Chip key={day} selected={selectedDay === day} onPress={() => setSelectedDay(day)} style={{margin: 2}}>
+                        {day}
+                    </Chip>
                 ))}
             </View>
 
-            <Animated.ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={G.scrollContent} onScroll={onScroll} scrollEventThrottle={16}>
-                <View style={S.infoSection}>
-                    <Text style={S.categoryTitle}>Ngực & Tay Sau</Text>
-                    <View style={S.metaRow}>
-                        <View style={S.metaItem}>
-                            <MaterialCommunityIcons name="clock-outline" size={16} color="#666" />
-                            <Text style={S.metaText}>45 Phút</Text>
-                        </View>
-                        <View style={S.metaItem}>
-                            <MaterialCommunityIcons name="fire" size={16} color="#666" />
-                            <Text style={S.metaText}>320 kcal</Text>
-                        </View>
-                    </View>
-                </View>
-
-                {exercises.map((ex) => (
-                    <Card key={ex.id} style={{ marginBottom: 12 }}>
+            <FlatList
+                data={filteredExercises}
+                keyExtractor={(item) => item.id.toString()}
+                renderItem={({ item }) => (
+                    <Card style={{ margin: 10 }}>
+                        <Card.Title
+                            title={item.exercise?.name}
+                            subtitle={`Hiệp: ${item.sets} | Lần: ${item.reps}`}
+                            right={(props) => <IconButton {...props} icon="delete" onPress={() => deleteExercise(item.id)} />}
+                        />
                         <Card.Content>
-                            <View style={S.exerciseHeader}>
-                                <Image source={ex.image} style={S.exerciseImage} />
-                                <View style={S.exerciseTitleArea}>
-                                    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                                        <Text style={S.exerciseName}>{ex.name}</Text>
-                                        <MaterialCommunityIcons name="dots-vertical" size={20} color="#999" />
-                                    </View>
-                                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6, gap: 6 }}>
-                                        {ex.tags.map((tag, i) => (
-                                            <Chip key={i} compact style={i === 0 ? S.tagBlue : S.tagGray} textStyle={i === 0 ? S.tagTextBlue : S.tagTextGray}>
-                                                {tag}
-                                            </Chip>
-                                        ))}
-                                    </View>
-                                </View>
-                            </View>
-
-                            <View style={S.statsRow}>
-                                {[{ label: 'HIỆP', val: ex.sets }, { label: 'LẦN', val: ex.reps }, { label: 'NGHỈ', val: ex.rest }].map(s => (
-                                    <View key={s.label} style={S.statBox}>
-                                        <Text style={S.statLabel}>{s.label}</Text>
-                                        <Text style={S.statValue}>{s.val}</Text>
-                                    </View>
-                                ))}
-                            </View>
+                            <Text>Thời gian: {item.duration_min} phút</Text>
                         </Card.Content>
                     </Card>
-                ))}
-                <View style={{ height: 80 }} />
-            </Animated.ScrollView>
-
-            <FAB
-                icon="play"
-                label="Bắt Đầu Tập"
-                style={{ position: 'absolute', bottom: 20, right: 20, backgroundColor: '#006B3C' }}
-                color="#FFF"
-                onPress={() => {}}
+                )}
             />
         </SafeScreen>
     );
