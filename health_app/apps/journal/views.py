@@ -6,7 +6,7 @@ from .models import HealthJournal
 from . import serializers
 
 
-class HealthJournalViewSet(SoftDeleteMixin, PartialUpdateMixin,
+class HealthJournalViewSet(PartialUpdateMixin,
                            viewsets.ViewSet, generics.ListAPIView, generics.RetrieveAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -17,6 +17,11 @@ class HealthJournalViewSet(SoftDeleteMixin, PartialUpdateMixin,
         if self.action in ['retrieve', 'create', 'partial_update']:
             return serializers.HealthJournalDetailSerializer
         return serializers.HealthJournalListSerializer
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        instance.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     def create(self, request):
         s = serializers.HealthJournalDetailSerializer(data=request.data, context={'request': request})

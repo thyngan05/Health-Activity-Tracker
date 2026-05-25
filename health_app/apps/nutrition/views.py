@@ -9,7 +9,7 @@ from . import serializers
 from .ai_utils import suggest_meal_plan
 
 
-class NutritionPlanViewSet(ExpertPlanMixin, SoftDeleteMixin, PartialUpdateMixin,
+class NutritionPlanViewSet(ExpertPlanMixin, PartialUpdateMixin,
                            viewsets.ViewSet, generics.ListAPIView, generics.RetrieveAPIView):
     permission_classes = [permissions.IsAuthenticated]
     serializer_class   = serializers.NutritionPlanListSerializer
@@ -24,6 +24,10 @@ class NutritionPlanViewSet(ExpertPlanMixin, SoftDeleteMixin, PartialUpdateMixin,
         if self.action in ['retrieve', 'create', 'partial_update']:
             return serializers.NutritionPlanDetailSerializer
         return serializers.NutritionPlanListSerializer
+
+    def destroy(self, request, *args, **kwargs):
+        self.get_object().delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     def create(self, request):
         s = serializers.NutritionPlanDetailSerializer(data=request.data)
@@ -62,7 +66,7 @@ class NutritionPlanViewSet(ExpertPlanMixin, SoftDeleteMixin, PartialUpdateMixin,
         return Response(serializers.MealDetailSerializer(meal).data, status=status.HTTP_201_CREATED)
 
 
-class MealViewSet(SoftDeleteMixin, PartialUpdateMixin,
+class MealViewSet(PartialUpdateMixin,
                   viewsets.ViewSet, generics.RetrieveAPIView):
     permission_classes = [permissions.IsAuthenticated]
     serializer_class   = serializers.MealDetailSerializer
@@ -76,3 +80,7 @@ class MealViewSet(SoftDeleteMixin, PartialUpdateMixin,
                 Q(nutrition_plan__expert__user=user)
             )
         return base.filter(nutrition_plan__user=user)
+
+    def destroy(self, request, *args, **kwargs):
+        self.get_object().delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
