@@ -30,8 +30,12 @@ const Login = () => {
         try {
             setLoading(true);
             let res = await Apis.post(endpoints['login'], { ...user });
-            const token = res.data.access_token;
-            try { await AsyncStorage.setItem('token', token); } catch (ex) { console.error('Loi AsyncStorage:', ex); }
+            const token        = res.data.access_token;
+            const refreshToken = res.data.refresh_token;
+            try {
+                await AsyncStorage.setItem('token',         token);
+                await AsyncStorage.setItem('refresh_token', refreshToken);
+            } catch (ex) { console.error('Loi AsyncStorage:', ex); }
             let u = await authApis(token).get(endpoints['current_user']);
             dispatch({ type: 'LOGIN', payload: { token, user: u.data } });
             if (u.data.avatar) dispatch({ type: 'SET_AVATAR', payload: u.data.avatar });

@@ -1,46 +1,20 @@
 from rest_framework import serializers
 
 from apps.accounts.models import User
-from .models import NutritionPlan, Meal, FoodItem, MealFoodItem
-
-
-class FoodItemSerializer(serializers.ModelSerializer):
-    class Meta:
-        model  = FoodItem
-        fields = ['id', 'food_name', 'calories_per_100g', 'protein_per_100g', 'carb_per_100g', 'fat_per_100g']
-
-
-class MealFoodItemSerializer(serializers.ModelSerializer):
-    class Meta:
-        model  = MealFoodItem
-        fields = ['id', 'food_item', 'quantity_g', 'calories', 'protein_g', 'carb_g', 'fat_g']
-        extra_kwargs = {
-            'food_item': {'write_only': True}, 
-        }
-
-    def to_representation(self, instance):
-        data = super().to_representation(instance)
-        data['food_item'] = FoodItemSerializer(instance.food_item).data
-        return data
+from .models import NutritionPlan, Meal
 
 
 class MealListSerializer(serializers.ModelSerializer):
     class Meta:
         model  = Meal
-        fields = ['id', 'meal_name', 'meal_type', 'day_of_week', 'total_calories']
+        fields = ['id', 'meal_name', 'meal_type', 'day_of_week',
+                  'total_calories', 'total_protein_g', 'total_carb_g', 'total_fat_g']
 
 
 class MealDetailSerializer(MealListSerializer):
     class Meta:
         model  = MealListSerializer.Meta.model
-        fields = MealListSerializer.Meta.fields + [
-            'total_protein_g', 'total_carb_g', 'total_fat_g', 'created_date'
-        ]
-
-    def to_representation(self, instance):
-        data = super().to_representation(instance)
-        data['food_items'] = MealFoodItemSerializer(instance.food_items.all(), many=True).data
-        return data
+        fields = MealListSerializer.Meta.fields + ['created_date']
 
 
 class NutritionPlanListSerializer(serializers.ModelSerializer):
@@ -63,7 +37,7 @@ class NutritionPlanDetailSerializer(NutritionPlanListSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        data['meals'] = MealListSerializer(instance.meals.all(), many=True).data
+        data['meals'] = MealDetailSerializer(instance.meals.all(), many=True).data
         if instance.expert:
             data['expert'] = {'id': instance.expert.id, 'name': instance.expert.user.full_name}
         return data
