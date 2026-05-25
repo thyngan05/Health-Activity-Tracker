@@ -36,7 +36,6 @@ web-build/
 
 # ── Claude Code internal ──────────────────────────────────
 .agents/
-.claude/
 skills-lock.json
 
 # ── Project-specific ─────────────────────────────────────
