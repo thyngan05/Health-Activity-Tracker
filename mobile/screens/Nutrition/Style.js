@@ -21,8 +21,18 @@ export default StyleSheet.create({
     footerLabel:    { fontSize: 12 },
     footerValue:    { fontSize: 16, fontWeight: 'bold' },
 
-    // Macros
+    // Macros grid
     macroGrid:      { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', marginBottom: 16 },
 
     sectionTitle:   { fontSize: 20, fontWeight: 'bold', marginBottom: 12 },
+
+    // Plan badge (hiện tên plan active trên header)
+    planBadge:      { backgroundColor: '#E8F5E9', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, maxWidth: 150 },
+    planName:       { fontSize: 12, color: '#2E7D32', fontWeight: '600' },
+
+    // Meal row bên trong MealTypeCard
+    mealRow:        { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderTopWidth: 1, borderTopColor: '#F0F0F0' },
+    mealName:       { fontSize: 14, fontWeight: '600', color: '#1A1A1A', marginBottom: 2 },
+    mealMacros:     { fontSize: 11, color: '#999' },
+    mealCal:        { fontSize: 14, fontWeight: 'bold', color: '#006B3C', marginLeft: 8 },
 });

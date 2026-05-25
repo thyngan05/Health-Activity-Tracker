@@ -27,8 +27,9 @@ import Home          from './screens/Home/Home';
 import WaterIntake   from './screens/Health/WaterIntake';
 import ProfileHealth from './screens/Health/ProfileHealth';
 import HealthHistory from './screens/Health/HealthHistory';
-import WorkoutDetail from './screens/Workout/WorkoutDetail';
-import Meals         from './screens/Nutrition/Meals';
+import WorkoutDetail   from './screens/Workout/WorkoutDetail';
+import NutritionPlans from './screens/Nutrition/NutritionPlans';
+import Meals          from './screens/Nutrition/Meals';
 import Vitality      from './screens/Journal/Vitality';
 import Reminders     from './screens/Reminder/Reminders';
 import Experts         from './screens/Expert/Experts';
@@ -79,7 +80,8 @@ const WorkoutStack = () => (
 
 const NutritionStack = () => (
   <Stack.Navigator screenOptions={stackOptions}>
-    <Stack.Screen name="Meals" component={Meals} />
+    <Stack.Screen name="NutritionPlans" component={NutritionPlans} />
+    <Stack.Screen name="Meals"          component={Meals} />
   </Stack.Navigator>
 );
 
