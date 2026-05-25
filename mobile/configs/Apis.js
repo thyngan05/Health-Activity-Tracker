@@ -32,7 +32,7 @@ export const endpoints = {
     'workout_plans': '/workouts/plans/',
     'workout_plan_detail': (planId) => `/workouts/plans/${planId}/`,
     'plan_exercises': (planId) => `/workouts/plans/${planId}/exercises/`,
-    'plan_exercise_detail': (planId, peId) => `/workouts/plans/${planId}/exercises/${peId}/`,
+    'plan_exercise_detail': (planId, peId) => `/workouts/plans/${planId}/exercises/${peId}`,
     'plan_sessions': (planId) => `/workouts/plans/${planId}/sessions/`,
     'workout_sessions_list': '/workouts/sessions/',
     'workout_session_detail': (sessionId) => `/workouts/sessions/${sessionId}/`,
@@ -40,6 +40,7 @@ export const endpoints = {
     'update_plan': (planId) => `/workouts/plans/${planId}/`, // PATCH
     'workout_sessions_list': '/workouts/sessions/', // GET
     'session_detail': (sessionId) => `/workouts/sessions/${sessionId}/`,
+    'plan_exercise_detail': (planId, peId) => `/workouts/plans/${planId}/exercises/${peId}/`,
     // NUTRITION
     'nutrition_plans': '/nutritions/plans/',
     'nutrition_plan_detail':(planId) => `/nutritions/plans/${planId}/`,

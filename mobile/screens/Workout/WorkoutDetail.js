@@ -1,20 +1,24 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { FlatList, View } from 'react-native';
+import React, { useState, useContext, useCallback } from 'react';
+import { FlatList, View, Alert } from 'react-native';
 import { Card, ActivityIndicator, Text, Button, Chip, IconButton } from 'react-native-paper';
 import { authApis, endpoints } from '../../configs/Apis';
 import { MyUserContext } from '../../configs/Contexts';
 import SafeScreen from '../../components/SafeScreen';
+import { useFocusEffect } from '@react-navigation/native';
 
-const WorkoutDetail = ({ route }) => {
+const WorkoutDetail = ({ route, navigation }) => {
     const { planId } = route.params;
     const [planDetail, setPlanDetail] = useState(null);
     const [loading, setLoading] = useState(true);
     const [selectedDay, setSelectedDay] = useState('Mon');
     const [userState] = useContext(MyUserContext);
 
-    useEffect(() => {
-        loadPlanDetail();
-    }, [planId]);
+    // 1. Tự động load dữ liệu mỗi khi quay lại màn hình này
+    useFocusEffect(
+        useCallback(() => {
+            loadPlanDetail();
+        }, [planId])
+    );
 
     const loadPlanDetail = async () => {
         setLoading(true);
@@ -23,8 +27,30 @@ const WorkoutDetail = ({ route }) => {
             setPlanDetail(res.data);
         } catch (ex) {
             console.error("Lỗi lấy chi tiết:", ex);
+            Alert.alert("Lỗi", "Không tải được kế hoạch!");
         } finally {
             setLoading(false);
+        }
+    };
+
+    const deleteExercise = async (peId) => {
+        try {
+            // 1. Gọi API xóa
+            await authApis(userState.token).delete(endpoints['plan_exercise_detail'](planId, peId));
+
+            // 2. CẬP NHẬT GIAO DIỆN NGAY LẬP TỨC (Không cần reload trang)
+            setPlanDetail(prev => {
+                if (!prev) return null;
+                return {
+                    ...prev,
+                    plan_exercises: prev.plan_exercises.filter(ex => ex.id !== peId)
+                };
+            });
+
+            Alert.alert("Thành công", "Đã xóa bài tập!");
+        } catch (ex) {
+            console.log("Chi tiết lỗi:", ex.response?.data);
+            Alert.alert("Lỗi", "Không xóa được!");
         }
     };
 
@@ -35,43 +61,18 @@ const WorkoutDetail = ({ route }) => {
                 plan_id: planId,
                 note: "Bắt đầu buổi tập từ app"
             });
-            alert("Bắt đầu buổi tập thành công!");
+            Alert.alert("Thành công", "Bắt đầu buổi tập thành công!");
         } catch (ex) {
-            console.error("Lỗi:", ex);
-            alert("Không thể bắt đầu buổi tập!");
+            Alert.alert("Lỗi", "Không thể bắt đầu buổi tập!");
         } finally {
             setLoading(false);
         }
     };
 
-    const deleteExercise = async (peId) => {
-        try {
-            // Đảm bảo tên endpoint trong Apis.js là 'plan_exercise_detail'
-            await authApis(userState.token).delete(endpoints['plan_exercise_detail'](planId, peId));
-            alert("Đã xóa bài tập!");
-            loadPlanDetail(); // Tự reload lại danh sách sau khi xóa
-        } catch (err) {
-            alert("Lỗi xóa bài tập!");
-        }
-    };
-    const createNewPlan = async (data) => {
-    // data = { "name": "...", "goal": "..." }
-    await authApis(userState.token).post(endpoints['create_plan'], data);
-    };
-    const updateExerciseInPlan = async (planId, peId, data) => {
-    // data = { "sets": 4, "reps": 12 }
-    await authApis(userState.token).patch(endpoints['plan_exercise_detail'](planId, peId), data);
-    };
-    const loadWorkoutSessions = async () => {
-    const res = await authApis(userState.token).get(endpoints['workout_sessions_list']);
-    console.log("Lịch sử tập:", res.data);
-    };
-
-
     const exercises = planDetail?.plan_exercises || [];
     const filteredExercises = exercises.filter(e => e.day_of_week === selectedDay);
 
-    if (loading) return <SafeScreen><ActivityIndicator style={{marginTop: 50}} /></SafeScreen>;
+    if (loading && !planDetail) return <SafeScreen><ActivityIndicator style={{marginTop: 50}} /></SafeScreen>;
 
     return (
         <SafeScreen>
@@ -103,6 +104,15 @@ const WorkoutDetail = ({ route }) => {
                     </Card>
                 )}
             />
+
+            <Button
+                icon="plus"
+                mode="contained"
+                style={{margin: 20}}
+                onPress={() => navigation.navigate('AddExerciseToPlan', { planId: planId, day: selectedDay })}
+            >
+                Thêm bài tập vào thứ {selectedDay}
+            </Button>
         </SafeScreen>
     );
 };

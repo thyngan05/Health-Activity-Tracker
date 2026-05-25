@@ -26,6 +26,7 @@ import ExpertDashboard from './screens/Expert/ExpertDashboard';
 import Chat            from './screens/Expert/Chat';
 import ProfileUser     from './screens/Profile/ProfileUser';
 import EditProfile     from './screens/Profile/EditProfile';
+import AddExerciseToPlan from './screens/Workout/AddExerciseToPlan';
 
 const Stack = createStackNavigator();
 const Tab   = createBottomTabNavigator();
@@ -57,6 +58,7 @@ const HomeStack = () => (
     <Stack.Screen name="ExpertProfile"   component={ExpertProfile} />
     <Stack.Screen name="ExpertDashboard" component={ExpertDashboard} />
     <Stack.Screen name="Chat"            component={Chat} />
+    <Stack.Screen name="AddExerciseToPlan" component={AddExerciseToPlan} options={{ title: 'Chọn bài tập' }} />
   </Stack.Navigator>
 );
 
@@ -65,6 +67,7 @@ const WorkoutStack = () => (
   <Stack.Navigator screenOptions={stackOptions}>
     <Stack.Screen name="WorkoutList"   component={WorkoutList} />
     <Stack.Screen name="WorkoutDetail" component={WorkoutDetail} />
+    <Stack.Screen name="AddExerciseToPlan" component={AddExerciseToPlan} />
   </Stack.Navigator>
 );
 

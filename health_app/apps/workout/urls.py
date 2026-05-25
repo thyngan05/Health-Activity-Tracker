@@ -1,6 +1,5 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-
 from . import views
 
 app_name = 'workout'
@@ -13,5 +12,3 @@ workout_router.register('sessions', views.WorkoutSessionViewSet, basename='sessi
 urlpatterns = [
     path('', include(workout_router.urls)),
 ]
-
-

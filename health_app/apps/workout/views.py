@@ -64,24 +64,25 @@ class WorkoutPlanViewSet(ExpertPlanMixin, SoftDeleteMixin, PartialUpdateMixin,
         s.is_valid(raise_exception=True)
         exer = s.save(plan=plan)
         return Response(serializers.PlanExerciseSerializer(exer).data,status=status.HTTP_201_CREATED)
-            
-    @action(methods=['patch', 'delete'], url_path='exercises/(?P<pe_id>[^/.]+)', detail=True)
+
+    @action(methods=['patch', 'delete'], url_path='exercises/(?P<pe_id>\d+)', detail=True)
     def manage_exercise(self, request, pk=None, pe_id=None):
+        print(f"DEBUG: Đang xử lý plan {pk} với bài tập id {pe_id}")
         plan = self.get_object()
+        # Giữ lại plan=plan để bảo mật, đảm bảo chỉ xóa bài tập trong plan này
         pe = generics.get_object_or_404(PlanExercise, pk=pe_id, plan=plan, active=True)
-        
+
         if request.method == 'DELETE':
             pe.active = False
             pe.save()
             return Response(status=status.HTTP_204_NO_CONTENT)
-        
+
+        # Nếu là PATCH thì phải xử lý ở đây
         s = serializers.PlanExerciseSerializer(pe, data=request.data, partial=True)
         s.is_valid(raise_exception=True)
         s.save()
         return Response(s.data, status=status.HTTP_200_OK)
 
-            
-        
 class WorkoutSessionViewSet(SoftDeleteMixin, PartialUpdateMixin,
                             viewsets.ViewSet, generics.ListAPIView, generics.RetrieveAPIView):
     permission_classes = [permissions.IsAuthenticated]
