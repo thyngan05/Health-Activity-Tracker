@@ -48,7 +48,7 @@ class HealthReportViewSet(viewsets.ViewSet, generics.ListAPIView, generics.Retri
         )
 
     def get_workout_stats(self, user, start, end):
-        agg = WorkoutSession.objects.filter(user=user, session_date__date__range=[start, end], active=True, status='done'
+        agg = WorkoutSession.objects.filter(user=user, session_date__range=[start, end], active=True, status='done'
            ).aggregate(total_min=Sum('duration_min'),total_cal=Sum('calories_burned'),)
         return {
             'total_workout_min': agg['total_min'] or 0,

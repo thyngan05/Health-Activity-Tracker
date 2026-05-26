@@ -66,7 +66,13 @@ const ProfileUser = () => {
             right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
             onPress={() => navigation.navigate('EditProfile')}
           />
-         
+          <List.Item
+            title="Thống Kê Sức Khỏe"
+            left={() => <View style={S.iconBox}><MaterialCommunityIcons name="chart-bar" size={22} color="#666" /></View>}
+            right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
+            onPress={() => navigation.navigate('Statistics')}
+          />
+
         </Card>
 
        
