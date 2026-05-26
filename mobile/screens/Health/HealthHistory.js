@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useContext } from 'react';
-import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityIndicator } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -46,28 +46,35 @@ const HealthHistory = () => {
     const [profile,        setProfile]        = useState(null);           // goals
     const [loadingList,    setLoadingList]    = useState(true);
     const [loadingDetail,  setLoadingDetail]  = useState(false);
+    const [refreshing,     setRefreshing]     = useState(false);
 
     /* ── Tải toàn bộ list + health profile ── */
-    useEffect(() => {
-        const load = async () => {
-            try {
-                const [listRes, profileRes] = await Promise.all([
-                    authApis(token).get(endpoints['daily_trackings']),
-                    authApis(token).get(endpoints['health_profile']),
-                ]);
-                const items = listRes.data.results ?? listRes.data;
-                const map = {};
-                items.forEach(t => { map[t.date] = t; });
-                setDateMap(map);
-                setProfile(profileRes.data);
-            } catch (e) {
-                console.error('HealthHistory load', e);
-            } finally {
-                setLoadingList(false);
-            }
-        };
-        load();
-    }, []);
+    const loadData = useCallback(async (silent = false) => {
+        if (!silent) setLoadingList(true);
+        try {
+            const [listRes, profileRes] = await Promise.all([
+                authApis(token).get(endpoints['daily_trackings']),
+                authApis(token).get(endpoints['health_profile']),
+            ]);
+            const items = listRes.data.results ?? listRes.data;
+            const map = {};
+            items.forEach(t => { map[t.date] = t; });
+            setDateMap(map);
+            setProfile(profileRes.data);
+        } catch (e) {
+            console.error('HealthHistory load', e);
+        } finally {
+            setLoadingList(false);
+        }
+    }, [token]);
+
+    useEffect(() => { loadData(); }, []);
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        await loadData(true);
+        setRefreshing(false);
+    }, [loadData]);
 
     /* ── Fetch detail (heart_rate) khi đổi ngày ── */
     const fetchDetail = useCallback(async (trackingId) => {
@@ -126,7 +133,18 @@ const HealthHistory = () => {
 
     return (
         <SafeAreaView style={G.safeArea}>
-            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={S.scrollContent}>
+            <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={S.scrollContent}
+            refreshControl={
+                <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                    colors={['#006B3C']}
+                    tintColor="#006B3C"
+                />
+            }
+        >
 
                 {/* ── Header ── */}
                 <View style={S.historyHeader}>

@@ -51,6 +51,7 @@ export const endpoints = {
     // NOTIFICATIONS
     'notifications': '/notifications/',
     'notification_detail':(notificationId) => `/notifications/${notificationId}/`,
+    'notifications_mark_all_read': '/notifications/mark-all-read/',
 };
 
 const Apis = axios.create({

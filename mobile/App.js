@@ -36,8 +36,9 @@ import Experts         from './screens/Expert/Experts';
 import ExpertProfile   from './screens/Expert/ExpertProfile';
 import ExpertDashboard from './screens/Expert/ExpertDashboard';
 import Chat            from './screens/Expert/Chat';
-import ProfileUser   from './screens/Profile/ProfileUser';
-import EditProfile   from './screens/Profile/EditProfile';
+import ProfileUser     from './screens/Profile/ProfileUser';
+import EditProfile     from './screens/Profile/EditProfile';
+import Notifications   from './screens/Notifications/Notifications';
 
 const Stack = createStackNavigator();
 const Tab   = createBottomTabNavigator();
@@ -69,6 +70,7 @@ const HomeStack = () => (
     <Stack.Screen name="ExpertProfile"   component={ExpertProfile} />
     <Stack.Screen name="ExpertDashboard" component={ExpertDashboard} />
     <Stack.Screen name="Chat"            component={Chat} />
+    <Stack.Screen name="Notifications"   component={Notifications} />
   </Stack.Navigator>
 );
 

@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { View, Text } from 'react-native';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
+import { View, Text, RefreshControl } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Card, Button, Avatar, Chip, ActivityIndicator } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
@@ -14,8 +14,9 @@ const ExpertDashboard = () => {
     const [{ token }] = useContext(MyUserContext);
     const { headerStyle, onScroll } = useHideOnScroll();
     const [connections, setConnections] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [updating, setUpdating] = useState(null);
+    const [loading,    setLoading]    = useState(false);
+    const [refreshing, setRefreshing] = useState(false);
+    const [updating,   setUpdating]   = useState(null);
 
     const loadConnections = async () => {
         setLoading(true);
@@ -27,6 +28,12 @@ const ExpertDashboard = () => {
     };
 
     useEffect(() => { loadConnections(); }, []);
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        await loadConnections();
+        setRefreshing(false);
+    }, []);
 
     const updateStatus = async (connId, newStatus) => {
         setUpdating(connId + newStatus);
@@ -52,6 +59,14 @@ const ExpertDashboard = () => {
                 contentContainerStyle={{ padding: 16, paddingTop: 80 }}
                 onScroll={onScroll}
                 scrollEventThrottle={16}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onRefresh}
+                        colors={['#006B3C']}
+                        tintColor="#006B3C"
+                    />
+                }
             >
                 <Text style={{ fontSize: 22, fontWeight: '700', color: '#1A1A1A', marginBottom: 4 }}>
                     Dashboard Chuyên Gia

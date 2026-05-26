@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
+import { View, Text, ScrollView, RefreshControl } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Searchbar, Chip, Card, Avatar, Button, ActivityIndicator } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -22,6 +22,7 @@ const Experts = () => {
     const [connMap, setConnMap]       = useState({});
     const [connecting, setConnecting] = useState(null);
     const [loading, setLoading]       = useState(false);
+    const [refreshing, setRefreshing] = useState(false);
     const [query, setQuery]           = useState('');
     const [selectedCat, setSelectedCat] = useState(0);
 
@@ -56,6 +57,12 @@ const Experts = () => {
             setConnMap(map);
         } catch (ex) { console.error(ex); }
     };
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        await Promise.all([loadExperts(), token ? loadConnections() : Promise.resolve()]);
+        setRefreshing(false);
+    }, [query, token]);
 
     const handleConnect = async (expertId) => {
         setConnecting(expertId);
@@ -137,7 +144,19 @@ const Experts = () => {
     return (
         <SafeScreen>
             <Header headerStyle={headerStyle} />
-            <Animated.ScrollView showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16}>
+            <Animated.ScrollView
+            showsVerticalScrollIndicator={false}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            refreshControl={
+                <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                    colors={['#006B3C']}
+                    tintColor="#006B3C"
+                />
+            }
+        >
                 <View style={[S.container, { paddingTop: 70 }]}>
                     <Text style={S.mainTitle}>Tìm Chuyên Gia</Text>
                     <Text style={S.subText}>Kết nối với chuyên gia được chứng nhận để đẩy nhanh hành trình của bạn.</Text>
