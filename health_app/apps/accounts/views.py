@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 from .models import User, ExpertProfile, UserExpertConnection
 from . import serializers
 from .perms import IsExpert
+from apps.notifications.models import Notification
 
 class ForgotPasswordView(APIView):
     permission_classes = [permissions.AllowAny]
@@ -156,9 +157,21 @@ class UserExpertConnectionViewSet(viewsets.ViewSet, generics.ListAPIView):
     
     def partial_update(self, request, pk=None):
         conn = self.get_object()
+        old_status = conn.status
         s = serializers.UserExpertConnectionSerializer(conn, data=request.data, partial=True, context={'request': request})
         s.is_valid(raise_exception=True)
-        s.save()
+        conn = s.save()
+
+        # Tạo notification khi expert chấp nhận kết nối
+        if old_status == 'pending' and conn.status == 'active':
+            expert_name = conn.expert.user.full_name or conn.expert.user.username
+            Notification.objects.create(
+                user=conn.user,
+                type='expert',
+                title='Chuyen gia da chap nhan ket noi',
+                body=f'Chuyen gia {expert_name} da chap nhan yeu cau ket noi cua ban. Ban co the bat dau nhan tin ngay.',
+            )
+
         return Response(s.data, status=status.HTTP_200_OK)
 
     @action(methods=['get', 'post'], detail=True, url_path='messages')

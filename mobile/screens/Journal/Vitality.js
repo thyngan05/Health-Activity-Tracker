@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useContext } from 'react';
-import { View, Text, TouchableOpacity, Alert, Modal, ScrollView } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, Modal, ScrollView, RefreshControl } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Card, Button, TextInput, ActivityIndicator, IconButton } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -67,10 +67,11 @@ const Vitality = () => {
     const [loadingSessions,      setLoadingSessions]      = useState(false);
 
     /* List state */
-    const [entries,  setEntries]  = useState([]);
-    const [loading,  setLoading]  = useState(false);
-    const [page,     setPage]     = useState(1);
-    const [hasMore,  setHasMore]  = useState(true);
+    const [entries,    setEntries]    = useState([]);
+    const [loading,    setLoading]    = useState(false);
+    const [refreshing, setRefreshing] = useState(false);
+    const [page,       setPage]       = useState(1);
+    const [hasMore,    setHasMore]    = useState(true);
 
     /* ── Load danh sách nhật ký ── */
     const loadEntries = useCallback(async (pageNum) => {
@@ -129,6 +130,14 @@ const Vitality = () => {
             setLoadingSessions(false);
         }
     }, [token]);
+
+    /* ── Pull-to-refresh ── */
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        setPage(1);
+        await Promise.all([loadEntries(1), loadSessions()]);
+        setRefreshing(false);
+    }, [loadEntries, loadSessions]);
 
     /* ── Load more khi scroll gần cuối (JS-side, tách khỏi worklet onScroll) ── */
     const handleScrollEnd = useCallback((e) => {
@@ -208,6 +217,14 @@ const Vitality = () => {
                 onMomentumScrollEnd={handleScrollEnd}
                 onScrollEndDrag={handleScrollEnd}
                 scrollEventThrottle={16}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onRefresh}
+                        colors={['#006B3C']}
+                        tintColor="#006B3C"
+                    />
+                }
             >
                 {/* ── Title ── */}
                 <View style={S.titleSection}>

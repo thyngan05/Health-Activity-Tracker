@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
+import { View, Text, TouchableOpacity, RefreshControl } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Card, Button, Chip, Dialog, Portal, TextInput as PaperInput } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -26,6 +26,7 @@ const Home = () => {
   const [goalsVisible, setGoalsVisible] = useState(false);
   const [goalForm,     setGoalForm]     = useState({ steps: '10000', water: '2.5', calories: '500' });
   const [savingGoals,  setSavingGoals]  = useState(false);
+  const [refreshing,   setRefreshing]   = useState(false);
 
   const { headerStyle, onScroll } = useHideOnScroll();
 
@@ -75,6 +76,12 @@ const Home = () => {
     } catch (ex) { console.error(ex); }
     finally { setSavingGoals(false); }
   };
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await Promise.all([loadTodayTracking(), loadGoals()]);
+    setRefreshing(false);
+  }, []);
 
   useEffect(() => {
     loadTodayTracking();
@@ -131,6 +138,14 @@ const Home = () => {
         contentContainerStyle={[S.scrollContent, { paddingTop: 70 }]}
         onScroll={onScroll}
         scrollEventThrottle={16}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={['#006B3C']}
+            tintColor="#006B3C"
+          />
+        }
       >
 
         {/* --- Welcome --- */}

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext, useCallback } from 'react';
 import {
     View, Text, FlatList, TouchableOpacity,
-    Modal, ScrollView, ActivityIndicator, Alert,
+    Modal, ScrollView, ActivityIndicator, Alert, RefreshControl,
 } from 'react-native';
 import { Card, FAB, TextInput, Button, Divider } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -39,10 +39,11 @@ const NutritionPlans = () => {
     const isExpert = user?.role === 'expert';
 
     // ── Plans list ──────────────────────────────────────────────────────────
-    const [plans,   setPlans]   = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [page,    setPage]    = useState(1);
-    const [hasMore, setHasMore] = useState(true);
+    const [plans,     setPlans]     = useState([]);
+    const [loading,   setLoading]   = useState(false);
+    const [refreshing, setRefreshing] = useState(false);
+    const [page,      setPage]      = useState(1);
+    const [hasMore,   setHasMore]   = useState(true);
 
     const loadPlans = useCallback(async (pageNum = 1) => {
         if (!token) return;
@@ -67,6 +68,13 @@ const NutritionPlans = () => {
     useEffect(() => { if (page > 1) loadPlans(page); }, [page, loadPlans]);
 
     const loadMore = () => { if (hasMore && !loading) setPage(p => p + 1); };
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        setPage(1);
+        await loadPlans(1);
+        setRefreshing(false);
+    }, [loadPlans]);
 
     const deletePlan = useCallback((planId, planName) => {
         Alert.alert(
@@ -204,6 +212,14 @@ const NutritionPlans = () => {
                 onEndReachedThreshold={0.5}
                 onScroll={onScroll}
                 scrollEventThrottle={16}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onRefresh}
+                        colors={['#006B3C']}
+                        tintColor="#006B3C"
+                    />
+                }
                 ListFooterComponent={
                     loading ? <ActivityIndicator color="#006B3C" style={{ marginVertical: 16 }} /> : null
                 }

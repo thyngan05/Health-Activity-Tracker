@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
+import { View, Text, TouchableOpacity, RefreshControl } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Card, Button, Chip, TextInput, Switch, ActivityIndicator } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -31,6 +31,7 @@ const Reminders = () => {
 
     const [reminders,    setReminders]    = useState([]);
     const [loading,      setLoading]      = useState(false);
+    const [refreshing,   setRefreshing]   = useState(false);
     const [formVisible,  setFormVisible]  = useState(false);
     const [newType,      setNewType]      = useState('water');
     const [newTitle,     setNewTitle]     = useState('');
@@ -39,6 +40,12 @@ const Reminders = () => {
     const [saving,       setSaving]       = useState(false);
 
     useEffect(() => { loadReminders(); }, []);
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        await loadReminders();
+        setRefreshing(false);
+    }, []);
 
     const loadReminders = async () => {
         setLoading(true);
@@ -100,6 +107,14 @@ const Reminders = () => {
                 contentContainerStyle={S.scrollContent}
                 onScroll={onScroll}
                 scrollEventThrottle={16}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onRefresh}
+                        colors={['#006B3C']}
+                        tintColor="#006B3C"
+                    />
+                }
             >
                 <Text style={S.pageTitle}>Nhắc Nhở</Text>
                 <Text style={S.subTitle}>Duy trì lịch trình theo mục tiêu sức khỏe hàng ngày.</Text>
