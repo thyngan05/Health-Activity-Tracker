@@ -39,6 +39,7 @@ import Chat            from './screens/Expert/Chat';
 import ProfileUser     from './screens/Profile/ProfileUser';
 import EditProfile     from './screens/Profile/EditProfile';
 import Notifications   from './screens/Notifications/Notifications';
+import Statistics     from './screens/Statistics/Statistics';
 
 const Stack = createStackNavigator();
 const Tab   = createBottomTabNavigator();
@@ -71,6 +72,7 @@ const HomeStack = () => (
     <Stack.Screen name="ExpertDashboard" component={ExpertDashboard} />
     <Stack.Screen name="Chat"            component={Chat} />
     <Stack.Screen name="Notifications"   component={Notifications} />
+    <Stack.Screen name="Statistics"      component={Statistics} />
   </Stack.Navigator>
 );
 
@@ -97,6 +99,7 @@ const ProfileStack = () => (
   <Stack.Navigator screenOptions={stackOptions}>
     <Stack.Screen name="ProfileUser" component={ProfileUser} />
     <Stack.Screen name="EditProfile" component={EditProfile} />
+    <Stack.Screen name="Statistics"  component={Statistics} />
   </Stack.Navigator>
 );
 

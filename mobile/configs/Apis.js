@@ -47,7 +47,8 @@ export const endpoints = {
     'reminders': '/reminders/',
     'reminder_detail':(reminderId) => `/reminders/${reminderId}/`,
     // STATISTICS
-    'statistics':'/statistics/',
+    'statistics':        '/statistics/',
+    'statistics_detail': (reportId) => `/statistics/${reportId}/`,
     // NOTIFICATIONS
     'notifications': '/notifications/',
     'notification_detail':(notificationId) => `/notifications/${notificationId}/`,
