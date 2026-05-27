@@ -16,11 +16,10 @@ class User(AbstractUser):
     phone     = models.CharField(max_length=10, null=True, blank=True)
     avatar    = CloudinaryField(null=True, blank=True)
     role      = models.CharField(max_length=10, choices=Role.choices, default=Role.USER)
-    USERNAME_FIELD  = 'username'
-    REQUIRED_FIELDS = ['email']
+    
 
     def __str__(self):
-        return self.email
+        return self.full_name or self.username
 
 
 class ExpertProfile(BaseModel):
@@ -34,7 +33,7 @@ class ExpertProfile(BaseModel):
     is_available     = models.BooleanField(default=True)
 
     def __str__(self):
-        return f"Expert: {self.user.full_name or self.user.email}"
+        return f"Expert: {self.user.full_name or self.user.username}"
 
 
 class UserExpertConnection(BaseModel):
@@ -54,14 +53,12 @@ class UserExpertConnection(BaseModel):
         unique_together = ('user', 'expert')
 
     def __str__(self):
-        return f"{self.user.email} → {self.expert}"
+        return f"{self.user.username} → {self.expert}"
 
 
 class ChatMessage(BaseModel):
     class MsgType(models.TextChoices):
-        TEXT  = 'text',  'Text'
-        IMAGE = 'image', 'Image'
-        FILE  = 'file',  'File'
+        TEXT = 'text', 'Text'
 
     connection = models.ForeignKey(UserExpertConnection, on_delete=models.CASCADE, related_name='messages')
     sender     = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages')
