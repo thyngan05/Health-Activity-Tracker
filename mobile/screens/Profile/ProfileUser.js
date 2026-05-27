@@ -66,40 +66,18 @@ const ProfileUser = () => {
             right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
             onPress={() => navigation.navigate('EditProfile')}
           />
-          <Divider />
           <List.Item
-            title="Ngôn ngữ"
-            description="Tiếng Việt"
-            left={() => <View style={S.iconBox}><MaterialCommunityIcons name="web" size={22} color="#666" /></View>}
+            title="Thống Kê Sức Khỏe"
+            left={() => <View style={S.iconBox}><MaterialCommunityIcons name="chart-bar" size={22} color="#666" /></View>}
             right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
+            onPress={() => navigation.navigate('Statistics')}
           />
+
         </Card>
 
-        {/* --- Tùy chọn --- */}
-        <Card style={S.sectionCard}>
-          <List.Subheader style={S.sectionTitle}>TÙY CHỌN</List.Subheader>
-          <List.Item
-            title="Thông Báo"
-            left={() => <View style={S.iconBox}><MaterialCommunityIcons name="bell-outline" size={22} color="#666" /></View>}
-            right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
-          />
-          <Divider />
-          <List.Item
-            title="Quyền Riêng Tư & Bảo Mật"
-            left={() => <View style={S.iconBox}><MaterialCommunityIcons name="shield-lock-outline" size={22} color="#666" /></View>}
-            right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
-          />
-        </Card>
-
+       
         {/* --- Hỗ trợ --- */}
-        <Card style={[S.sectionCard, { marginBottom: 30 }]}>
-          <List.Subheader style={S.sectionTitle}>HỖ TRỢ</List.Subheader>
-          <List.Item
-            title="Trung Tâm Trợ Giúp"
-            left={() => <View style={S.iconBox}><MaterialCommunityIcons name="help-circle-outline" size={22} color="#666" /></View>}
-            right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
-          />
-          <Divider />
+        <Card style={[S.sectionCard, { marginBottom: 30 }]}>        
           <List.Item
             title="Đăng Xuất"
             titleStyle={{ color: '#D32F2F' }}
@@ -108,7 +86,6 @@ const ProfileUser = () => {
             onPress={logout}
           />
         </Card>
-
       </Animated.ScrollView>
     </SafeScreen>
   );

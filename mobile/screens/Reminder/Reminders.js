@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
+import { View, Text, TouchableOpacity, RefreshControl } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Card, Button, Chip, TextInput, Switch, ActivityIndicator } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useRoute } from '@react-navigation/native';
 import Header from '../../components/Header';
 import SafeScreen from '../../components/SafeScreen';
 import useHideOnScroll from '../../hooks/useHideOnScroll';
@@ -28,9 +29,13 @@ const parseDays = (str) => {
 const Reminders = () => {
     const [{ token }] = useContext(MyUserContext);
     const { headerStyle, onScroll } = useHideOnScroll();
+    const route = useRoute();
+    // Expert mode: clientUser = { id, full_name, email, avatar, ... }
+    const clientUser = route.params?.clientUser ?? null;
 
     const [reminders,    setReminders]    = useState([]);
     const [loading,      setLoading]      = useState(false);
+    const [refreshing,   setRefreshing]   = useState(false);
     const [formVisible,  setFormVisible]  = useState(false);
     const [newType,      setNewType]      = useState('water');
     const [newTitle,     setNewTitle]     = useState('');
@@ -38,12 +43,22 @@ const Reminders = () => {
     const [newDays,      setNewDays]      = useState([]);
     const [saving,       setSaving]       = useState(false);
 
-    useEffect(() => { loadReminders(); }, []);
+    useEffect(() => { loadReminders(); }, [clientUser]);
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        await loadReminders();
+        setRefreshing(false);
+    }, [clientUser]);
 
     const loadReminders = async () => {
         setLoading(true);
         try {
-            const res = await authApis(token).get(endpoints['reminders']);
+            // Expert mode: lọc reminders của client cụ thể
+            const url = clientUser
+                ? `${endpoints['reminders']}?user_id=${clientUser.id}`
+                : endpoints['reminders'];
+            const res = await authApis(token).get(url);
             setReminders(res.data.results || res.data);
         } catch (ex) { console.error(ex); }
         finally { setLoading(false); }
@@ -75,12 +90,16 @@ const Reminders = () => {
 
         setSaving(true);
         try {
-            const res = await authApis(token).post(endpoints['reminders'], {
+            const payload = {
                 type:        newType,
                 title:       newTitle.trim(),
                 remind_time: newTime + ':00',
                 repeat_days: newDays.length ? newDays.join(',') : null,
-            });
+            };
+            // Expert tạo nhắc nhở cho client
+            if (clientUser) payload.user_id = clientUser.id;
+
+            const res = await authApis(token).post(endpoints['reminders'], payload);
             setReminders(prev => [res.data, ...prev]);
             setNewTitle(''); setNewTime('08:00'); setNewDays([]); setNewType('water');
             setFormVisible(false);
@@ -100,9 +119,34 @@ const Reminders = () => {
                 contentContainerStyle={S.scrollContent}
                 onScroll={onScroll}
                 scrollEventThrottle={16}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onRefresh}
+                        colors={['#006B3C']}
+                        tintColor="#006B3C"
+                    />
+                }
             >
                 <Text style={S.pageTitle}>Nhắc Nhở</Text>
                 <Text style={S.subTitle}>Duy trì lịch trình theo mục tiêu sức khỏe hàng ngày.</Text>
+
+                {/* Banner expert mode */}
+                {clientUser && (
+                    <View style={{
+                        flexDirection: 'row', alignItems: 'center',
+                        backgroundColor: '#E3F2FD', borderRadius: 10,
+                        padding: 10, marginBottom: 8,
+                    }}>
+                        <MaterialCommunityIcons name="account-supervisor-outline" size={18} color="#1976D2" />
+                        <Text style={{ color: '#1565C0', fontSize: 13, marginLeft: 8, flex: 1 }}>
+                            Đang thiết kế nhắc nhở cho{' '}
+                            <Text style={{ fontWeight: '700' }}>
+                                {clientUser.full_name || clientUser.email}
+                            </Text>
+                        </Text>
+                    </View>
+                )}
 
                 <Button
                     mode="contained"

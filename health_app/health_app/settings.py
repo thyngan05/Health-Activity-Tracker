@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -6,7 +7,7 @@ SECRET_KEY = 'django-insecure-change-me'
 
 DEBUG = True
 
-ALLOWED_HOSTS = ['192.168.100.201', '127.0.0.1']
+ALLOWED_HOSTS = ['192.168.100.223', '127.0.0.1','192.168.1.20']
 
 
 
@@ -87,9 +88,9 @@ DATABASES = {
         },
     }
 }
-CLIENT_ID = 'p3Ufo4VJPCmrQSHp2a9X3WDuEUz1Tezfjue7ucoQ'
-CLIENT_SECRET ='RKoHBOhRyvegQaeEOJuA1CV2LLWeTbWQwBpVcHExqVo1EAFzJ5NgnMnsn5HzU9fvxJMoMCwdiUVLDPnngaOMVKz1b6hRxpX3YlZU0gAu4ZgLDy8KWFmuAdYZaXnJ0L0f'
-#"refresh_token": "BRJrlk8uYoJoOjbMWWLRYD8NnXsC4P"
+CLIENT_ID = 'YgX07FZdqX1afrF5WRva46WcYxQaVO0DNeJWpEvC'
+CLIENT_SECRET ='s868EFtL9KJbzPXkWsLqiValHRPMTLVm0O0DRFbHNv8tD2FRrC0OT3ZVFijlBTsSEvea7thHlUfHj3aIusK2I9ePLBpBsfwq0QqU5RuBXAkGPMU0yQWs0de0HMs1PgxW'#access_token": "WShFAX8JzAhvkr9QWnT8FRiIGzPFip"
+
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
@@ -117,7 +118,7 @@ CKEDITOR_UPLOAD_PATH = 'uploads/'
 AUTH_USER_MODEL = 'accounts.User'
 
 
-#app passwords = 'cqza wjav yhfq qrqm'
+
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'oauth2_provider.contrib.rest_framework.OAuth2Authentication',
@@ -146,3 +147,5 @@ OAUTH2_PROVIDER = {
 }
 
 CORS_ALLOW_ALL_ORIGINS = True
+
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', 'AIzaSyAfGjaW8pcQ6thlT9jk1QDMLGJxwRkfUSY')

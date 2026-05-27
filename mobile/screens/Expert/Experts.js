@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
+import { View, Text, ScrollView, RefreshControl } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Searchbar, Chip, Card, Avatar, Button, ActivityIndicator } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -22,6 +22,7 @@ const Experts = () => {
     const [connMap, setConnMap]       = useState({});
     const [connecting, setConnecting] = useState(null);
     const [loading, setLoading]       = useState(false);
+    const [refreshing, setRefreshing] = useState(false);
     const [query, setQuery]           = useState('');
     const [selectedCat, setSelectedCat] = useState(0);
 
@@ -32,14 +33,15 @@ const Experts = () => {
     useEffect(() => {
         const timer = setTimeout(() => loadExperts(), query ? 500 : 0);
         return () => clearTimeout(timer);
-    }, [query]);
+    }, [query, selectedCat]);
 
     const loadExperts = async () => {
         setLoading(true);
         try {
-            const url = query.trim()
-                ? `${endpoints['experts']}?q=${encodeURIComponent(query.trim())}`
-                : endpoints['experts'];
+            const params = new URLSearchParams();
+            if (query.trim()) params.append('q', query.trim());
+            if (selectedCat > 0) params.append('specialty', CATEGORIES[selectedCat]);
+            const url = `${endpoints['experts']}${params.toString() ? '?' + params.toString() : ''}`;
             const res = await Apis.get(url);
             setExperts(res.data.results || res.data);
         } catch (ex) { console.error(ex); }
@@ -56,6 +58,12 @@ const Experts = () => {
             setConnMap(map);
         } catch (ex) { console.error(ex); }
     };
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        await Promise.all([loadExperts(), token ? loadConnections() : Promise.resolve()]);
+        setRefreshing(false);
+    }, [query, token]);
 
     const handleConnect = async (expertId) => {
         setConnecting(expertId);
@@ -137,13 +145,25 @@ const Experts = () => {
     return (
         <SafeScreen>
             <Header headerStyle={headerStyle} />
-            <Animated.ScrollView showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={16}>
+            <Animated.ScrollView
+            showsVerticalScrollIndicator={false}
+            onScroll={onScroll}
+            scrollEventThrottle={16}
+            refreshControl={
+                <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                    colors={['#006B3C']}
+                    tintColor="#006B3C"
+                />
+            }
+        >
                 <View style={[S.container, { paddingTop: 70 }]}>
                     <Text style={S.mainTitle}>Tìm Chuyên Gia</Text>
                     <Text style={S.subText}>Kết nối với chuyên gia được chứng nhận để đẩy nhanh hành trình của bạn.</Text>
 
                     <Searchbar
-                        placeholder="Tìm theo tên, chuyên môn..."
+                        placeholder="Tìm theo chuyên môn..."
                         value={query}
                         onChangeText={setQuery}
                         style={{ marginTop: 16, marginBottom: 4, borderRadius: 12 }}

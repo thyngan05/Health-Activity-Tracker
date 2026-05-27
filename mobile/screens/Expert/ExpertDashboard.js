@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useContext } from 'react';
-import { View, Text } from 'react-native';
+import React, { useState, useEffect, useContext, useCallback } from 'react';
+import { View, Text, RefreshControl } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Card, Button, Avatar, Chip, ActivityIndicator } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
@@ -14,8 +14,9 @@ const ExpertDashboard = () => {
     const [{ token }] = useContext(MyUserContext);
     const { headerStyle, onScroll } = useHideOnScroll();
     const [connections, setConnections] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [updating, setUpdating] = useState(null);
+    const [loading,    setLoading]    = useState(false);
+    const [refreshing, setRefreshing] = useState(false);
+    const [updating,   setUpdating]   = useState(null);
 
     const loadConnections = async () => {
         setLoading(true);
@@ -27,6 +28,12 @@ const ExpertDashboard = () => {
     };
 
     useEffect(() => { loadConnections(); }, []);
+
+    const onRefresh = useCallback(async () => {
+        setRefreshing(true);
+        await loadConnections();
+        setRefreshing(false);
+    }, []);
 
     const updateStatus = async (connId, newStatus) => {
         setUpdating(connId + newStatus);
@@ -52,6 +59,14 @@ const ExpertDashboard = () => {
                 contentContainerStyle={{ padding: 16, paddingTop: 80 }}
                 onScroll={onScroll}
                 scrollEventThrottle={16}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onRefresh}
+                        colors={['#006B3C']}
+                        tintColor="#006B3C"
+                    />
+                }
             >
                 <Text style={{ fontSize: 22, fontWeight: '700', color: '#1A1A1A', marginBottom: 4 }}>
                     Dashboard Chuyên Gia
@@ -149,17 +164,9 @@ const ExpertDashboard = () => {
                                         </Chip>
                                     </View>
                                 </Card.Content>
-                                <View style={{ flexDirection: 'row', padding: 8, paddingTop: 0 }}>
-                                    <Button
-                                        mode="outlined"
-                                        textColor="#C62828"
-                                        onPress={() => updateStatus(conn.id, 'ended')}
-                                        disabled={!!updating}
-                                        loading={updating === conn.id + 'ended'}
-                                        style={{ flex: 1, marginRight: 6 }}
-                                    >
-                                        Kết Thúc
-                                    </Button>
+
+                                {/* Hàng 1: Chat + Kết Thúc */}
+                                <View style={{ flexDirection: 'row', paddingHorizontal: 8, paddingBottom: 4 }}>
                                     <Button
                                         mode="contained"
                                         icon="chat-outline"
@@ -168,9 +175,45 @@ const ExpertDashboard = () => {
                                             expertName:   conn.user?.full_name,
                                             expertAvatar: conn.user?.avatar,
                                         })}
-                                        style={{ flex: 1 }}
+                                        style={{ flex: 1, marginRight: 6 }}
                                     >
                                         Chat
+                                    </Button>
+                                    <Button
+                                        mode="outlined"
+                                        textColor="#C62828"
+                                        onPress={() => updateStatus(conn.id, 'ended')}
+                                        disabled={!!updating}
+                                        loading={updating === conn.id + 'ended'}
+                                        style={{ flex: 1 }}
+                                    >
+                                        Kết Thúc
+                                    </Button>
+                                </View>
+
+                                {/* Hàng 2: Thiết kế cho client */}
+                                <View style={{ flexDirection: 'row', paddingHorizontal: 8, paddingBottom: 8 }}>
+                                    <Button
+                                        mode="outlined"
+                                        icon="food-apple-outline"
+                                        textColor="#006B3C"
+                                        style={{ flex: 1, marginRight: 6, borderColor: '#006B3C' }}
+                                        onPress={() => navigation.navigate('NutritionPlans', {
+                                            preselectedClient: conn,
+                                        })}
+                                    >
+                                        Thực Đơn
+                                    </Button>
+                                    <Button
+                                        mode="outlined"
+                                        icon="bell-outline"
+                                        textColor="#1976D2"
+                                        style={{ flex: 1, borderColor: '#1976D2' }}
+                                        onPress={() => navigation.navigate('Reminders', {
+                                            clientUser: conn.user,
+                                        })}
+                                    >
+                                        Nhắc Nhở
                                     </Button>
                                 </View>
                             </Card>

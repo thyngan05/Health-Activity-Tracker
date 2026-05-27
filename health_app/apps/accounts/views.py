@@ -9,6 +9,41 @@ from rest_framework.views import APIView
 from .models import User, ExpertProfile, UserExpertConnection
 from . import serializers
 from .perms import IsExpert
+from apps.notifications.models import Notification
+
+
+class UserViewSet(viewsets.ViewSet, generics.ListAPIView):
+    queryset = User.objects.filter(is_active=True)
+    serializer_class = serializers.UserSerializer
+    parser_classes = [parsers.MultiPartParser, parsers.JSONParser]
+
+    def get_permissions(self):
+        if self.action == 'list':
+            return [permissions.IsAdminUser()]
+        return [permissions.IsAuthenticated()]
+    #Xem hồ sơ của chính mình và cập nhập hồ sơ
+    @action(methods=['get', 'patch'], url_path='current-user', detail=False)
+    def current_user(self, request):
+        u = request.user
+        if request.method == 'PATCH':
+            s = serializers.SimpleUserSerializer(u, data=request.data, partial=True)
+            s.is_valid(raise_exception=True)
+            u = s.save()
+        return Response(serializers.UserSerializer(u).data, status=status.HTTP_200_OK)# trả lại 1 User đầy đủ để Cho Mobile biết 
+
+    @action(methods=['patch'], url_path='current-user/change-password', detail=False,permission_classes=[permissions.IsAuthenticated])
+    def change_password(self, request):
+        s = serializers.UserChangePasswordSerializer(data=request.data, context={'user': request.user})
+        s.is_valid(raise_exception=True)
+        s.save()
+        return Response({'message': 'Đổi mật khẩu thành công.'}, status=status.HTTP_200_OK)
+
+
+class RegisterView(generics.CreateAPIView):
+    serializer_class = serializers.UserSerializer
+    permission_classes = [permissions.AllowAny]
+    parser_classes = [parsers.MultiPartParser]
+
 
 class ForgotPasswordView(APIView):
     permission_classes = [permissions.AllowAny]
@@ -61,47 +96,18 @@ class ResetPasswordView(APIView):
         return Response({'message': 'Đặt lại mật khẩu thành công.'}, status=status.HTTP_200_OK)
 
 
-class RegisterView(generics.CreateAPIView):
-    serializer_class = serializers.UserSerializer
-    permission_classes = [permissions.AllowAny]
-    parser_classes = [parsers.MultiPartParser]
-
-
-class UserViewSet(viewsets.ViewSet, generics.ListAPIView):
-    queryset = User.objects.filter(is_active=True)
-    serializer_class = serializers.UserSerializer
-    parser_classes = [parsers.MultiPartParser, parsers.JSONParser]
-
-    def get_permissions(self):
-        if self.action == 'list':
-            return [permissions.IsAdminUser()]
-        return [permissions.IsAuthenticated()]
-
-    @action(methods=['get', 'patch'], url_path='current-user', detail=False)
-    def current_user(self, request):
-        u = request.user
-        if request.method == 'PATCH':
-            s = serializers.SimpleUserSerializer(u, data=request.data, partial=True)
-            s.is_valid(raise_exception=True)
-            u = s.save()
-        return Response(serializers.UserSerializer(u).data, status=status.HTTP_200_OK)
-
-    @action(methods=['patch'], url_path='current-user/change-password', detail=False,permission_classes=[permissions.IsAuthenticated])
-    def change_password(self, request):
-        s = serializers.UserChangePasswordSerializer(data=request.data, context={'user': request.user})
-        s.is_valid(raise_exception=True)
-        s.save()
-        return Response({'message': 'Đổi mật khẩu thành công.'}, status=status.HTTP_200_OK)
-
 
 class ExpertProfileViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = serializers.ExpertProfileSerializer
 
     def get_queryset(self):
         qs = ExpertProfile.objects.filter(active=True).select_related('user')
-        q = self.request.query_params.get('q')
+        q         = self.request.query_params.get('q')
+        specialty = self.request.query_params.get('specialty')
         if q:
             qs = qs.filter(specialty__icontains=q)
+        if specialty:
+            qs = qs.filter(specialty__icontains=specialty)
         if self.request.user.is_authenticated:
             qs = qs.exclude(user=self.request.user)
         return qs
@@ -156,9 +162,21 @@ class UserExpertConnectionViewSet(viewsets.ViewSet, generics.ListAPIView):
     
     def partial_update(self, request, pk=None):
         conn = self.get_object()
+        old_status = conn.status
         s = serializers.UserExpertConnectionSerializer(conn, data=request.data, partial=True, context={'request': request})
         s.is_valid(raise_exception=True)
-        s.save()
+        conn = s.save()
+
+        # Tạo notification khi expert chấp nhận kết nối
+        if old_status == 'pending' and conn.status == 'active':
+            expert_name = conn.expert.user.full_name or conn.expert.user.username
+            Notification.objects.create(
+                user=conn.user,
+                type='expert',
+                title='Chuyen gia da chap nhan ket noi',
+                body=f'Chuyen gia {expert_name} da chap nhan yeu cau ket noi cua ban. Ban co the bat dau nhan tin ngay.',
+            )
+
         return Response(s.data, status=status.HTTP_200_OK)
 
     @action(methods=['get', 'post'], detail=True, url_path='messages')

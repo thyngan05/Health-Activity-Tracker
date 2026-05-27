@@ -1,7 +1,7 @@
 from django.db import models
 
 from apps.base.models import BaseModel
-from apps.accounts.models import User
+from apps.accounts.models import User, ExpertProfile
 
 
 class Reminder(BaseModel):
@@ -12,6 +12,8 @@ class Reminder(BaseModel):
         CUSTOM  = 'custom',  'Custom'
 
     user        = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reminders')
+    expert      = models.ForeignKey(ExpertProfile, on_delete=models.SET_NULL,
+                                    null=True, blank=True, related_name='expert_reminders')
     type        = models.CharField(max_length=10, choices=Type.choices)
     title       = models.CharField(max_length=150)
     remind_time = models.TimeField()

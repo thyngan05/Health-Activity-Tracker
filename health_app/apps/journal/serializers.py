@@ -8,7 +8,7 @@ from .models import HealthJournal
 class HealthJournalListSerializer(serializers.ModelSerializer):
     class Meta:
         model  = HealthJournal
-        fields = ['id', 'entry_date', 'mood', 'energy_level']
+        fields = ['id', 'entry_date', 'mood', 'energy_level', 'content']
 
 
 class HealthJournalDetailSerializer(HealthJournalListSerializer):
