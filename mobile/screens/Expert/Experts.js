@@ -33,14 +33,15 @@ const Experts = () => {
     useEffect(() => {
         const timer = setTimeout(() => loadExperts(), query ? 500 : 0);
         return () => clearTimeout(timer);
-    }, [query]);
+    }, [query, selectedCat]);
 
     const loadExperts = async () => {
         setLoading(true);
         try {
-            const url = query.trim()
-                ? `${endpoints['experts']}?q=${encodeURIComponent(query.trim())}`
-                : endpoints['experts'];
+            const params = new URLSearchParams();
+            if (query.trim()) params.append('q', query.trim());
+            if (selectedCat > 0) params.append('specialty', CATEGORIES[selectedCat]);
+            const url = `${endpoints['experts']}${params.toString() ? '?' + params.toString() : ''}`;
             const res = await Apis.get(url);
             setExperts(res.data.results || res.data);
         } catch (ex) { console.error(ex); }
@@ -162,7 +163,7 @@ const Experts = () => {
                     <Text style={S.subText}>Kết nối với chuyên gia được chứng nhận để đẩy nhanh hành trình của bạn.</Text>
 
                     <Searchbar
-                        placeholder="Tìm theo tên, chuyên môn..."
+                        placeholder="Tìm theo chuyên môn..."
                         value={query}
                         onChangeText={setQuery}
                         style={{ marginTop: 16, marginBottom: 4, borderRadius: 12 }}

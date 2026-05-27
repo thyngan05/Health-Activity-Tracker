@@ -107,6 +107,9 @@ const ExpertMgmtStack = () => (
   <Stack.Navigator screenOptions={stackOptions}>
     <Stack.Screen name="ExpertDashboard" component={ExpertDashboard} />
     <Stack.Screen name="Chat"            component={Chat} />
+    <Stack.Screen name="NutritionPlans"  component={NutritionPlans} />
+    <Stack.Screen name="Meals"           component={Meals} />
+    <Stack.Screen name="Reminders"       component={Reminders} />
   </Stack.Navigator>
 );
 

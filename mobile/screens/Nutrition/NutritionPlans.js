@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { Card, FAB, TextInput, Button, Divider } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
 
 import SafeScreen     from '../../components/SafeScreen';
 import Header         from '../../components/Header';
@@ -34,9 +34,13 @@ const INIT_FORM = {
 
 const NutritionPlans = () => {
     const navigation = useNavigation();
+    const route      = useRoute();
     const { headerStyle, onScroll } = useHideOnScroll();
     const [{ token, user }] = useContext(MyUserContext);
     const isExpert = user?.role === 'expert';
+
+    // Expert navigate từ Dashboard với client đã chọn sẵn
+    const preselectedClient = route.params?.preselectedClient ?? null;
 
     // ── Plans list ──────────────────────────────────────────────────────────
     const [plans,     setPlans]     = useState([]);
@@ -112,13 +116,20 @@ const NutritionPlans = () => {
         if (!isExpert || !token) return;
         (async () => {
             try {
-                // connections for expert = their active client connections
                 const res  = await authApis(token).get(endpoints['connections']);
                 const list = (res.data.results ?? res.data).filter(c => c.status === 'active');
                 setClients(list);
             } catch (ex) { console.error('loadClients:', ex); }
         })();
     }, [isExpert, token]);
+
+    // Auto pre-select client khi navigate từ ExpertDashboard
+    useEffect(() => {
+        if (preselectedClient) {
+            setTargetConn(preselectedClient);
+            setModalVisible(true);
+        }
+    }, [preselectedClient]);
 
     const resetForm = () => { setForm(INIT_FORM); setTargetConn(null); };
 
@@ -201,6 +212,18 @@ const NutritionPlans = () => {
 
             <View style={[G.subHeader, { marginTop: 70 }]}>
                 <Text style={{ fontSize: 24, fontWeight: 'bold', color: '#1A1A1A' }}>Dinh Dưỡng</Text>
+                {preselectedClient && (
+                    <View style={{
+                        flexDirection: 'row', alignItems: 'center',
+                        backgroundColor: '#E8F5E9', borderRadius: 8,
+                        paddingHorizontal: 10, paddingVertical: 4, marginTop: 4,
+                    }}>
+                        <MaterialCommunityIcons name="account-check" size={14} color="#2E7D32" />
+                        <Text style={{ color: '#2E7D32', fontSize: 12, marginLeft: 4 }}>
+                            Đang xem: {preselectedClient.user?.full_name || 'client'}
+                        </Text>
+                    </View>
+                )}
             </View>
 
             <FlatList
