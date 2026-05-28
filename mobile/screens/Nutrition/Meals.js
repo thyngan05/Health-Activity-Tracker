@@ -11,8 +11,8 @@ import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/nativ
 import Header          from '../../components/Header';
 import SafeScreen      from '../../components/SafeScreen';
 import useHideOnScroll from '../../hooks/useHideOnScroll';
-import G               from '../../styles/Styles';
-import S               from './Style';
+import G from '../../styles/Styles';
+import S from './Style';
 import { authApis, endpoints } from '../../configs/Apis';
 import { MyUserContext }        from '../../configs/Contexts';
 

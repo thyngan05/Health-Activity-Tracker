@@ -3,7 +3,6 @@ import {
   SafeAreaView,
   StatusBar,
   StyleSheet,
-  Platform,
   View
 } from 'react-native';
 
@@ -26,8 +25,6 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    // Fix lỗi Android đôi khi SafeAreaView không hoạt động tốt
-    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
   },
 });
 

@@ -7,7 +7,7 @@ SECRET_KEY = 'django-insecure-change-me'
 
 DEBUG = True
 
-ALLOWED_HOSTS = ['192.168.100.223', '127.0.0.1','192.168.1.20']
+ALLOWED_HOSTS = ['192.168.100.223', '127.0.0.1']
 
 
 
@@ -112,6 +112,7 @@ EMAIL_USE_TLS       = True
 EMAIL_HOST_USER     = 'Nhutoan30@gmail.com'
 EMAIL_HOST_PASSWORD = 'cqza wjav yhfq qrqm'
 DEFAULT_FROM_EMAIL  = 'HealthTrack <Nhutoan30@gmail.com>'
+
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # 10MB
 CKEDITOR_UPLOAD_PATH = 'uploads/'

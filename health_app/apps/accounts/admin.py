@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.utils.html import mark_safe
 
 from apps.base.admin import my_admin_site
-from .models import User, ExpertProfile, UserExpertConnection, ChatMessage
+from .models import User, ExpertProfile, UserExpertConnection
 
 
 class UserAdmin(admin.ModelAdmin):
@@ -35,13 +35,6 @@ class UserExpertConnectionAdmin(admin.ModelAdmin):
     search_fields = ['user__email', 'expert__user__email']
 
 
-class ChatMessageAdmin(admin.ModelAdmin):
-    list_display  = ['sender', 'connection', 'msg_type', 'is_read', 'created_date']
-    list_filter   = ['msg_type', 'is_read']
-    search_fields = ['sender__email', 'content']
-
-
 my_admin_site.register(User, UserAdmin)
 my_admin_site.register(ExpertProfile, ExpertProfileAdmin)
 my_admin_site.register(UserExpertConnection, UserExpertConnectionAdmin)
-my_admin_site.register(ChatMessage, ChatMessageAdmin)

@@ -11,39 +11,27 @@ import Splash          from './screens/User/Splash';
 import Login           from './screens/User/Login';
 import Register        from './screens/User/Register';
 import ForgotPassword  from './screens/User/ForgotPassword';
-<<<<<<< HEAD
-import Home            from './screens/Home/Home';
-import WaterIntake     from './screens/Health/WaterIntake';
-import ProfileHealth   from './screens/Health/ProfileHealth';
-import HealthHistory   from './screens/Health/HealthHistory';
-import WorkoutList     from './screens/Workout/WorkoutList';
-import WorkoutDetail   from './screens/Workout/WorkoutDetail';
-import Meals           from './screens/Nutrition/Meals';
-import Vitality        from './screens/Journal/Vitality';
-import Reminders       from './screens/Reminder/Reminders';
-=======
 import Home          from './screens/Home/Home';
 import WaterIntake   from './screens/Health/WaterIntake';
 import ProfileHealth from './screens/Health/ProfileHealth';
 import HealthHistory from './screens/Health/HealthHistory';
-import WorkoutDetail   from './screens/Workout/WorkoutDetail';
+import WorkoutList       from './screens/Workout/WorkoutList';
+import WorkoutDetail     from './screens/Workout/WorkoutDetail';
+import AddExerciseToPlan from './screens/Workout/AddExerciseToPlan';
+import ExerciseDetail    from './screens/Workout/ExerciseDetail';
 import NutritionPlans from './screens/Nutrition/NutritionPlans';
 import Meals          from './screens/Nutrition/Meals';
 import Vitality      from './screens/Journal/Vitality';
 import Reminders     from './screens/Reminder/Reminders';
->>>>>>> 7181c19101186a5e745953261ae614131dc9f3c6
 import Experts         from './screens/Expert/Experts';
 import ExpertProfile   from './screens/Expert/ExpertProfile';
 import ExpertDashboard from './screens/Expert/ExpertDashboard';
 import Chat            from './screens/Expert/Chat';
-import ProfileUser     from './screens/Profile/ProfileUser';
-import EditProfile     from './screens/Profile/EditProfile';
-<<<<<<< HEAD
-import AddExerciseToPlan from './screens/Workout/AddExerciseToPlan';
-=======
+import ProfileUser      from './screens/Profile/ProfileUser';
+import EditProfile      from './screens/Profile/EditProfile';
+import ChangePassword   from './screens/Profile/ChangePassword';
 import Notifications   from './screens/Notifications/Notifications';
 import Statistics     from './screens/Statistics/Statistics';
->>>>>>> 7181c19101186a5e745953261ae614131dc9f3c6
 
 const Stack = createStackNavigator();
 const Tab   = createBottomTabNavigator();
@@ -75,21 +63,17 @@ const HomeStack = () => (
     <Stack.Screen name="ExpertProfile"   component={ExpertProfile} />
     <Stack.Screen name="ExpertDashboard" component={ExpertDashboard} />
     <Stack.Screen name="Chat"            component={Chat} />
-<<<<<<< HEAD
-    <Stack.Screen name="AddExerciseToPlan" component={AddExerciseToPlan} options={{ title: 'Chọn bài tập' }} />
-=======
     <Stack.Screen name="Notifications"   component={Notifications} />
     <Stack.Screen name="Statistics"      component={Statistics} />
->>>>>>> 7181c19101186a5e745953261ae614131dc9f3c6
   </Stack.Navigator>
 );
 
-// Đã tối ưu WorkoutStack: Loại bỏ ExerciseDetail
 const WorkoutStack = () => (
   <Stack.Navigator screenOptions={stackOptions}>
-    <Stack.Screen name="WorkoutList"   component={WorkoutList} />
-    <Stack.Screen name="WorkoutDetail" component={WorkoutDetail} />
+    <Stack.Screen name="WorkoutList"       component={WorkoutList} />
+    <Stack.Screen name="WorkoutDetail"     component={WorkoutDetail} />
     <Stack.Screen name="AddExerciseToPlan" component={AddExerciseToPlan} />
+    <Stack.Screen name="ExerciseDetail"    component={ExerciseDetail} />
   </Stack.Navigator>
 );
 
@@ -108,19 +92,25 @@ const VitalityStack = () => (
 
 const ProfileStack = () => (
   <Stack.Navigator screenOptions={stackOptions}>
-    <Stack.Screen name="ProfileUser" component={ProfileUser} />
-    <Stack.Screen name="EditProfile" component={EditProfile} />
-    <Stack.Screen name="Statistics"  component={Statistics} />
+    <Stack.Screen name="ProfileUser"     component={ProfileUser} />
+    <Stack.Screen name="EditProfile"     component={EditProfile} />
+    <Stack.Screen name="ChangePassword"  component={ChangePassword} />
+    <Stack.Screen name="Statistics"      component={Statistics} />
   </Stack.Navigator>
 );
 
 const ExpertMgmtStack = () => (
   <Stack.Navigator screenOptions={stackOptions}>
-    <Stack.Screen name="ExpertDashboard" component={ExpertDashboard} />
-    <Stack.Screen name="Chat"            component={Chat} />
-    <Stack.Screen name="NutritionPlans"  component={NutritionPlans} />
-    <Stack.Screen name="Meals"           component={Meals} />
-    <Stack.Screen name="Reminders"       component={Reminders} />
+    <Stack.Screen name="ExpertDashboard"   component={ExpertDashboard} />
+    <Stack.Screen name="Chat"              component={Chat} />
+    <Stack.Screen name="NutritionPlans"    component={NutritionPlans} />
+    <Stack.Screen name="Meals"             component={Meals} />
+    <Stack.Screen name="Reminders"         component={Reminders} />
+    <Stack.Screen name="WorkoutList"       component={WorkoutList} />
+    <Stack.Screen name="WorkoutDetail"     component={WorkoutDetail} />
+    <Stack.Screen name="AddExerciseToPlan" component={AddExerciseToPlan} />
+    <Stack.Screen name="ExerciseDetail"    component={ExerciseDetail} />
+    <Stack.Screen name="Statistics"        component={Statistics} />
   </Stack.Navigator>
 );
 

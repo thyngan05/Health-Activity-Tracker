@@ -6,8 +6,8 @@ import { TextInput, Button, HelperText } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { MyUserContext } from '../../configs/Contexts';
 import { authApis, endpoints } from '../../configs/Apis';
-import S from './Style';
 import G from '../../styles/Styles';
+import S from './Style';
 
 const EditProfile = () => {
     const navigation = useNavigation();

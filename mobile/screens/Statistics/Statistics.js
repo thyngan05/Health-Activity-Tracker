@@ -6,7 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Chip, ActivityIndicator } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { MyUserContext } from '../../configs/Contexts';
 import { authApis, endpoints } from '../../configs/Apis';
 import G from '../../styles/Styles';
@@ -34,7 +34,11 @@ const mlToL = (ml) => {
 /* ─────────────────────────────────────────────── */
 const Statistics = () => {
     const navigation        = useNavigation();
+    const route             = useRoute();
     const [{ token }]       = useContext(MyUserContext);
+
+    const connection = route.params?.connection ?? null;
+    const clientName = connection?.user?.full_name || connection?.user?.username || null;
 
     const [reports,     setReports]     = useState([]);
     const [loading,     setLoading]     = useState(true);
@@ -50,9 +54,10 @@ const Statistics = () => {
     const load = useCallback(async () => {
         try {
             setLoading(true);
-            const url = filter !== 'all'
-                ? `${endpoints['statistics']}?period_type=${filter}`
-                : endpoints['statistics'];
+            const params = [];
+            if (connection) params.push(`connection_id=${connection.id}`);
+            if (filter !== 'all') params.push(`period_type=${filter}`);
+            const url = endpoints['statistics'] + (params.length ? '?' + params.join('&') : '');
             const res = await authApis(token).get(url);
             setReports(res.data.results ?? res.data);
         } catch (e) {
@@ -61,7 +66,7 @@ const Statistics = () => {
             setLoading(false);
             setRefreshing(false);
         }
-    }, [token, filter]);
+    }, [token, filter, connection]);
 
     useEffect(() => { load(); }, [filter]);
 
@@ -239,7 +244,9 @@ const Statistics = () => {
                 <TouchableOpacity onPress={() => navigation.goBack()}>
                     <MaterialCommunityIcons name="chevron-left" size={30} color="#1A1A1A" />
                 </TouchableOpacity>
-                <Text style={S.headerTitle}>Thống Kê Sức Khỏe</Text>
+                <Text style={S.headerTitle} numberOfLines={1}>
+                    {clientName ? `Thống kê: ${clientName}` : 'Thống Kê Sức Khỏe'}
+                </Text>
                 <View style={{ width: 30 }} />
             </View>
 
@@ -255,18 +262,20 @@ const Statistics = () => {
                     />
                 }
             >
-                {/* ── Tạo báo cáo ── */}
-                <Button
-                    mode="contained"
-                    icon={formVisible ? 'minus' : 'chart-bar'}
-                    style={{ marginBottom: 16 }}
-                    contentStyle={{ height: 46 }}
-                    onPress={() => setFormVisible(v => !v)}
-                >
-                    {formVisible ? 'Đóng' : 'Tạo Báo Cáo Mới'}
-                </Button>
+                {/* ── Tạo báo cáo (chỉ hiện khi xem của chính mình) ── */}
+                {!connection && (
+                    <Button
+                        mode="contained"
+                        icon={formVisible ? 'minus' : 'chart-bar'}
+                        style={{ marginBottom: 16 }}
+                        contentStyle={{ height: 46 }}
+                        onPress={() => setFormVisible(v => !v)}
+                    >
+                        {formVisible ? 'Đóng' : 'Tạo Báo Cáo Mới'}
+                    </Button>
+                )}
 
-                {formVisible && (
+                {!connection && formVisible && (
                     <View style={S.formCard}>
                         <Text style={S.formTitle}>Chọn khoảng thời gian</Text>
                         <View style={S.chipRow}>

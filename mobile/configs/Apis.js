@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'http://192.168.1.20:8000/';
+const BASE_URL = 'http://192.168.100.223:8000/';
 
 export const endpoints = {
     // AUTH
@@ -17,7 +17,6 @@ export const endpoints = {
     'expert_me':'/accounts/experts/me/',
     'expert_detail':(expertId) => `/accounts/experts/${expertId}/`,
     'expert_connect':(expertId) => `/accounts/experts/${expertId}/connect/`,
-    'expert_clients':(expertId) => `/accounts/experts/${expertId}/clients/`,
     // CONNECTIONS
     'connections':'/accounts/connections/',
     'connection_detail':(connectionId) => `/accounts/connections/${connectionId}/`,
@@ -27,20 +26,16 @@ export const endpoints = {
     'daily_trackings':'/health-profile/daily-trackings/',
     'daily_tracking_detail':(trackingId) => `/health-profile/daily-trackings/${trackingId}/`,
     // WORKOUT
+    'muscle_groups': '/workouts/muscle-groups/',
     'exercises': '/workouts/exercises/',
     'exercise_detail': (exerciseId) => `/workouts/exercises/${exerciseId}/`,
     'workout_plans': '/workouts/plans/',
     'workout_plan_detail': (planId) => `/workouts/plans/${planId}/`,
     'plan_exercises': (planId) => `/workouts/plans/${planId}/exercises/`,
-    'plan_exercise_detail': (planId, peId) => `/workouts/plans/${planId}/exercises/${peId}`,
+    'plan_exercise_detail': (planId, peId) => `/workouts/plans/${planId}/exercises/${peId}/`,
     'plan_sessions': (planId) => `/workouts/plans/${planId}/sessions/`,
     'workout_sessions_list': '/workouts/sessions/',
     'workout_session_detail': (sessionId) => `/workouts/sessions/${sessionId}/`,
-    'create_plan': '/workouts/plans/', // POST
-    'update_plan': (planId) => `/workouts/plans/${planId}/`, // PATCH
-    'workout_sessions_list': '/workouts/sessions/', // GET
-    'session_detail': (sessionId) => `/workouts/sessions/${sessionId}/`,
-    'plan_exercise_detail': (planId, peId) => `/workouts/plans/${planId}/exercises/${peId}/`,
     // NUTRITION
     'nutrition_plans':       '/nutritions/plans/',
     'nutrition_plan_detail': (planId)         => `/nutritions/plans/${planId}/`,

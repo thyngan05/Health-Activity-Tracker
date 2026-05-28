@@ -6,7 +6,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, ActivityIndicator } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { MyUserContext } from '../../configs/Contexts';
 import { authApis, endpoints } from '../../configs/Apis';
 import G from '../../styles/Styles';
@@ -71,6 +71,11 @@ const Notifications = () => {
     }, [token, filter]);
 
     useEffect(() => { load(true); }, [filter]);
+
+    useFocusEffect(useCallback(() => {
+        authApis(token).post(endpoints['notifications_mark_all_read']).catch(() => {});
+        setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    }, [token]));
 
     /* ── Load more ── */
     const loadMore = async () => {

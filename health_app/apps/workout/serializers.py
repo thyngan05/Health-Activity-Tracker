@@ -26,7 +26,7 @@ class ExerciseDetailSerializer(ExerciseListSerializer):
 
 class PlanExerciseSerializer(serializers.ModelSerializer):
     exercise    = ExerciseListSerializer(read_only=True)
-    exercise_id = serializers.PrimaryKeyRelatedField(queryset=Exercise.objects.all(), source='exercise', write_only=True)
+    exercise_id = serializers.PrimaryKeyRelatedField(queryset=Exercise.objects.filter(active=True), source='exercise', write_only=True)
 
     class Meta:
         model  = PlanExercise
@@ -34,9 +34,11 @@ class PlanExerciseSerializer(serializers.ModelSerializer):
 
 
 class WorkoutPlanListSerializer(serializers.ModelSerializer):
+    exercise_count = serializers.IntegerField(source='plan_exercises.count', read_only=True)
+
     class Meta:
         model  = WorkoutPlan
-        fields = ['id', 'plan_name', 'goal', 'status', 'frequency_per_week', 'start_date', 'end_date']
+        fields = ['id', 'plan_name', 'goal', 'status', 'frequency_per_week', 'start_date', 'end_date', 'exercise_count']
 
 
 class WorkoutPlanDetailSerializer(WorkoutPlanListSerializer):

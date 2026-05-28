@@ -49,17 +49,17 @@ class ForgotPasswordView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
-        s = serializers.ForgotPasswordSerializer(data=request.data)
-        s.is_valid(raise_exception=True)
-        email = s.validated_data['email']
+        s = serializers.ForgotPasswordSerializer(data=request.data) #tạo 1 serializer 
+        s.is_valid(raise_exception=True) #check dữ liệu
+        email = s.validated_data['email'] # lấy email mà user gửi lên
 
         try:
-            User.objects.get(email=email, is_active=True)
+            User.objects.get(email=email, is_active=True) #kiểm tra xem email có tồn tại không
         except User.DoesNotExist:
             return Response({'error': 'Email không tồn tại trong hệ thống.'}, status=status.HTTP_404_NOT_FOUND)
 
-        otp = str(random.randint(100000, 999999))
-        cache.set(f'password_reset_otp:{email}', otp, timeout=600)
+        otp = str(random.randint(100000, 999999)) # tạo OTP
+        cache.set(f'password_reset_otp:{email}', otp, timeout=600) # lưu cache(của DRF) để phòng trường hợp OTP còn hiệu lực hay ko, tránh việc OTP đã gửi client chưa nhận mà đã 
 
         send_mail(
             subject='[HealthTrack] Mã xác thực đặt lại mật khẩu',
@@ -179,13 +179,3 @@ class UserExpertConnectionViewSet(viewsets.ViewSet, generics.ListAPIView):
 
         return Response(s.data, status=status.HTTP_200_OK)
 
-    @action(methods=['get', 'post'], detail=True, url_path='messages')
-    def chat_messages(self, request, pk=None):
-        connection = self.get_object()
-        if request.method == 'GET':
-            messages = connection.messages.filter(active=True).order_by('created_date')
-            return Response(serializers.ChatMessageSerializer(messages, many=True).data, status=status.HTTP_200_OK)
-        s = serializers.ChatMessageSerializer(data=request.data)
-        s.is_valid(raise_exception=True)
-        s.save(connection=connection, sender=request.user)
-        return Response(s.data, status=status.HTTP_201_CREATED)

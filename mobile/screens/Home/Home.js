@@ -31,7 +31,8 @@ const Home = () => {
   const { headerStyle, onScroll } = useHideOnScroll();
 
   const loadTodayTracking = async () => {
-    const today = new Date().toISOString().split('T')[0]; // "2026-05-23"
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
     try {
       const res = await authApis(token).get(`${endpoints['daily_trackings']}?date=${today}`);
       const record = res.data.results?.[0] ?? res.data?.[0];
@@ -39,6 +40,10 @@ const Home = () => {
         setSteps(record.steps ?? 0);
         setCaloriesBurned(record.calories_burned ?? 0);
         setWaterConsumed((record.water_ml ?? 0) / 1000);
+      } else {
+        setSteps(0);
+        setCaloriesBurned(0);
+        setWaterConsumed(0);
       }
     } catch (ex) {
       console.error(ex);

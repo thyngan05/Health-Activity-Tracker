@@ -122,7 +122,7 @@ const Vitality = () => {
     const loadSessions = useCallback(async () => {
         try {
             setLoadingSessions(true);
-            const res = await authApis(token).get(endpoints['workout_sessions']);
+            const res = await authApis(token).get(endpoints['workout_sessions_list']);
             setSessions(res.data.results ?? res.data ?? []);
         } catch (ex) {
             console.error('loadSessions:', ex);
