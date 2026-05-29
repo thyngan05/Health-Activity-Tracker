@@ -11,7 +11,6 @@ const Footer = () => {
 
   const NavItem = ({ icon, label, target, hasOutline = true }) => {
     const active = isActive(target);
-    // Màu xanh đậm bà thích: #006B3C hoặc #22C55E tuỳ bà chọn nhé
     const activeColor = "#006B3C";
     const inactiveColor = "#999";
 
@@ -22,12 +21,12 @@ const Footer = () => {
       >
         <MaterialCommunityIcons
           name={active ? icon : (hasOutline ? `${icon}-outline` : icon)}
-          size={26} // Size to như Reminders nè
+          size={26}
           color={active ? activeColor : inactiveColor}
         />
         <Text style={[
           styles.navText,
-          active && { color: activeColor, fontWeight: 'bold' } // Chữ đậm và xanh khi active
+          active && { color: activeColor, fontWeight: 'bold' }
         ]}>
           {label}
         </Text>
