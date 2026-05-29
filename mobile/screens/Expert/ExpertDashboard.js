@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useContext, useCallback } from 'react';
 import { View, Text, RefreshControl } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { Card, Button, Avatar, Chip, ActivityIndicator } from 'react-native-paper';
+import { Card, Button, Avatar, Chip, ActivityIndicator, Divider } from 'react-native-paper';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import Header from '../../components/Header';
 import SafeScreen from '../../components/SafeScreen';
@@ -13,25 +14,30 @@ const ExpertDashboard = () => {
     const navigation = useNavigation();
     const [{ token }] = useContext(MyUserContext);
     const { headerStyle, onScroll } = useHideOnScroll();
-    const [connections, setConnections] = useState([]);
+    const [connections,   setConnections]   = useState([]);
+    const [expertProfile, setExpertProfile] = useState(null);
     const [loading,    setLoading]    = useState(false);
     const [refreshing, setRefreshing] = useState(false);
     const [updating,   setUpdating]   = useState(null);
 
-    const loadConnections = async () => {
+    const loadData = async () => {
         setLoading(true);
         try {
-            const res = await authApis(token).get(endpoints['connections']);
-            setConnections(res.data.results || res.data);
+            const [connRes, profileRes] = await Promise.all([
+                authApis(token).get(endpoints['connections']),
+                authApis(token).get(endpoints['expert_me']),
+            ]);
+            setConnections(connRes.data.results || connRes.data);
+            setExpertProfile(profileRes.data);
         } catch (ex) { console.error(ex); }
         finally { setLoading(false); }
     };
 
-    useEffect(() => { loadConnections(); }, []);
+    useEffect(() => { loadData(); }, []);
 
     const onRefresh = useCallback(async () => {
         setRefreshing(true);
-        await loadConnections();
+        await loadData();
         setRefreshing(false);
     }, []);
 
@@ -68,6 +74,47 @@ const ExpertDashboard = () => {
                     />
                 }
             >
+                {/* Expert profile card */}
+                {expertProfile && (
+                    <Card style={{ marginBottom: 20, elevation: 2 }}>
+                        <Card.Content style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                            <Avatar.Image
+                                source={{ uri: expertProfile.user?.avatar || `https://i.pravatar.cc/150?u=${expertProfile.id}` }}
+                                size={64}
+                                style={{ borderWidth: 2, borderColor: '#006B3C' }}
+                            />
+                            <View style={{ flex: 1 }}>
+                                <Text style={{ fontSize: 17, fontWeight: '700', color: '#1A1A1A' }}>
+                                    {expertProfile.user?.full_name || expertProfile.user?.username}
+                                </Text>
+                                {expertProfile.specialty ? (
+                                    <Text style={{ fontSize: 13, color: '#006B3C', fontWeight: '500', marginTop: 2 }}>
+                                        {expertProfile.specialty}
+                                    </Text>
+                                ) : null}
+                                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 }}>
+                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                                        <MaterialCommunityIcons name="star" size={14} color="#FFB800" />
+                                        <Text style={{ fontSize: 12, color: '#555' }}>{expertProfile.rating}</Text>
+                                    </View>
+                                    <Divider style={{ width: 1, height: 12 }} />
+                                    <Text style={{ fontSize: 12, color: '#555' }}>
+                                        {expertProfile.years_experience} năm KN
+                                    </Text>
+                                    <Divider style={{ width: 1, height: 12 }} />
+                                    <Chip
+                                        compact
+                                        style={{ backgroundColor: expertProfile.is_available ? '#E8F5E9' : '#FFF3E0', height: 22 }}
+                                        textStyle={{ fontSize: 10, color: expertProfile.is_available ? '#2E7D32' : '#F57C00' }}
+                                    >
+                                        {expertProfile.is_available ? 'Sẵn sàng' : 'Bận'}
+                                    </Chip>
+                                </View>
+                            </View>
+                        </Card.Content>
+                    </Card>
+                )}
+
                 <Text style={{ fontSize: 22, fontWeight: '700', color: '#1A1A1A', marginBottom: 4 }}>
                     Dashboard Chuyên Gia
                 </Text>
@@ -191,29 +238,55 @@ const ExpertDashboard = () => {
                                     </Button>
                                 </View>
 
-                                {/* Hàng 2: Thiết kế cho client */}
-                                <View style={{ flexDirection: 'row', paddingHorizontal: 8, paddingBottom: 8 }}>
+                                {/* Hàng 2: Lịch tập + Thực đơn */}
+                                <View style={{ flexDirection: 'row', paddingHorizontal: 8, paddingBottom: 4 }}>
+                                    <Button
+                                        mode="outlined"
+                                        icon="dumbbell"
+                                        textColor="#006B3C"
+                                        style={{ flex: 1, marginRight: 6, borderColor: '#006B3C' }}
+                                        onPress={() => navigation.navigate('WorkoutList', {
+                                            preselectedClient: conn,
+                                        })}
+                                    >
+                                        Lịch Tập
+                                    </Button>
                                     <Button
                                         mode="outlined"
                                         icon="food-apple-outline"
                                         textColor="#006B3C"
-                                        style={{ flex: 1, marginRight: 6, borderColor: '#006B3C' }}
+                                        style={{ flex: 1, borderColor: '#006B3C' }}
                                         onPress={() => navigation.navigate('NutritionPlans', {
                                             preselectedClient: conn,
                                         })}
                                     >
                                         Thực Đơn
                                     </Button>
+                                </View>
+
+                                {/* Hàng 3: Nhắc nhở + Thống kê */}
+                                <View style={{ flexDirection: 'row', paddingHorizontal: 8, paddingBottom: 8 }}>
                                     <Button
                                         mode="outlined"
                                         icon="bell-outline"
                                         textColor="#1976D2"
-                                        style={{ flex: 1, borderColor: '#1976D2' }}
+                                        style={{ flex: 1, marginRight: 6, borderColor: '#1976D2' }}
                                         onPress={() => navigation.navigate('Reminders', {
                                             clientUser: conn.user,
                                         })}
                                     >
                                         Nhắc Nhở
+                                    </Button>
+                                    <Button
+                                        mode="outlined"
+                                        icon="chart-bar"
+                                        textColor="#7B1FA2"
+                                        style={{ flex: 1, borderColor: '#7B1FA2' }}
+                                        onPress={() => navigation.navigate('Statistics', {
+                                            connection: conn,
+                                        })}
+                                    >
+                                        Thống Kê
                                     </Button>
                                 </View>
                             </Card>

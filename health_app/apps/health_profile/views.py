@@ -25,7 +25,11 @@ class DailyTrackingViewSet(PartialUpdateMixin, viewsets.ViewSet, generics.ListAP
     serializer_class = serializers.DailyTrackingListSerializer
 
     def get_queryset(self):
-        return DailyTracking.objects.filter(user=self.request.user, active=True).order_by('-date')
+        qs = DailyTracking.objects.filter(user=self.request.user, active=True).order_by('-date')
+        date = self.request.query_params.get('date')
+        if date:
+            qs = qs.filter(date=date)
+        return qs
 
     def get_serializer_class(self):
         if self.action in ['retrieve', 'partial_update']:

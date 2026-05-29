@@ -1,24 +1,12 @@
-import React, { useContext, useReducer } from 'react';
+import React, { useContext } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator, CardStyleInterpolators } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { PaperProvider, MD3LightTheme } from 'react-native-paper';
-
 import { MyUserProvider, MyUserContext } from './configs/Contexts';
 
-const paperTheme = {
-  ...MD3LightTheme,
-  colors: {
-    ...MD3LightTheme.colors,
-    primary: '#006B3C',
-    onPrimary: '#FFFFFF',
-    secondary: '#1976D2',
-    background: '#F8F9FA',
-    surface: '#FFFFFF',
-  },
-};
-
+// Import các màn hình
 import Splash          from './screens/User/Splash';
 import Login           from './screens/User/Login';
 import Register        from './screens/User/Register';
@@ -27,7 +15,10 @@ import Home          from './screens/Home/Home';
 import WaterIntake   from './screens/Health/WaterIntake';
 import ProfileHealth from './screens/Health/ProfileHealth';
 import HealthHistory from './screens/Health/HealthHistory';
-import WorkoutDetail   from './screens/Workout/WorkoutDetail';
+import WorkoutList       from './screens/Workout/WorkoutList';
+import WorkoutDetail     from './screens/Workout/WorkoutDetail';
+import AddExerciseToPlan from './screens/Workout/AddExerciseToPlan';
+import ExerciseDetail    from './screens/Workout/ExerciseDetail';
 import NutritionPlans from './screens/Nutrition/NutritionPlans';
 import Meals          from './screens/Nutrition/Meals';
 import Vitality      from './screens/Journal/Vitality';
@@ -36,8 +27,9 @@ import Experts         from './screens/Expert/Experts';
 import ExpertProfile   from './screens/Expert/ExpertProfile';
 import ExpertDashboard from './screens/Expert/ExpertDashboard';
 import Chat            from './screens/Expert/Chat';
-import ProfileUser     from './screens/Profile/ProfileUser';
-import EditProfile     from './screens/Profile/EditProfile';
+import ProfileUser      from './screens/Profile/ProfileUser';
+import EditProfile      from './screens/Profile/EditProfile';
+import ChangePassword   from './screens/Profile/ChangePassword';
 import Notifications   from './screens/Notifications/Notifications';
 import Statistics     from './screens/Statistics/Statistics';
 
@@ -78,7 +70,10 @@ const HomeStack = () => (
 
 const WorkoutStack = () => (
   <Stack.Navigator screenOptions={stackOptions}>
-    <Stack.Screen name="WorkoutDetail" component={WorkoutDetail} />
+    <Stack.Screen name="WorkoutList"       component={WorkoutList} />
+    <Stack.Screen name="WorkoutDetail"     component={WorkoutDetail} />
+    <Stack.Screen name="AddExerciseToPlan" component={AddExerciseToPlan} />
+    <Stack.Screen name="ExerciseDetail"    component={ExerciseDetail} />
   </Stack.Navigator>
 );
 
@@ -97,19 +92,25 @@ const VitalityStack = () => (
 
 const ProfileStack = () => (
   <Stack.Navigator screenOptions={stackOptions}>
-    <Stack.Screen name="ProfileUser" component={ProfileUser} />
-    <Stack.Screen name="EditProfile" component={EditProfile} />
-    <Stack.Screen name="Statistics"  component={Statistics} />
+    <Stack.Screen name="ProfileUser"     component={ProfileUser} />
+    <Stack.Screen name="EditProfile"     component={EditProfile} />
+    <Stack.Screen name="ChangePassword"  component={ChangePassword} />
+    <Stack.Screen name="Statistics"      component={Statistics} />
   </Stack.Navigator>
 );
 
 const ExpertMgmtStack = () => (
   <Stack.Navigator screenOptions={stackOptions}>
-    <Stack.Screen name="ExpertDashboard" component={ExpertDashboard} />
-    <Stack.Screen name="Chat"            component={Chat} />
-    <Stack.Screen name="NutritionPlans"  component={NutritionPlans} />
-    <Stack.Screen name="Meals"           component={Meals} />
-    <Stack.Screen name="Reminders"       component={Reminders} />
+    <Stack.Screen name="ExpertDashboard"   component={ExpertDashboard} />
+    <Stack.Screen name="Chat"              component={Chat} />
+    <Stack.Screen name="NutritionPlans"    component={NutritionPlans} />
+    <Stack.Screen name="Meals"             component={Meals} />
+    <Stack.Screen name="Reminders"         component={Reminders} />
+    <Stack.Screen name="WorkoutList"       component={WorkoutList} />
+    <Stack.Screen name="WorkoutDetail"     component={WorkoutDetail} />
+    <Stack.Screen name="AddExerciseToPlan" component={AddExerciseToPlan} />
+    <Stack.Screen name="ExerciseDetail"    component={ExerciseDetail} />
+    <Stack.Screen name="Statistics"        component={Statistics} />
   </Stack.Navigator>
 );
 
@@ -144,6 +145,18 @@ const UserTabs = () => {
 const RootNavigator = () => {
   const [{ token }] = useContext(MyUserContext);
   return token ? <UserTabs /> : <AuthStack />;
+};
+
+const paperTheme = {
+  ...MD3LightTheme,
+  colors: {
+    ...MD3LightTheme.colors,
+    primary: '#006B3C',
+    onPrimary: '#FFFFFF',
+    secondary: '#1976D2',
+    background: '#F8F9FA',
+    surface: '#FFFFFF',
+  },
 };
 
 export default function App() {

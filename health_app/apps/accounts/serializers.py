@@ -1,6 +1,6 @@
 from django.utils import timezone
 from rest_framework import serializers
-from .models import User, ExpertProfile, UserExpertConnection, ChatMessage
+from .models import User, ExpertProfile, UserExpertConnection
 #================================================USER=============================================================
 class SimpleUserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -143,15 +143,3 @@ class UserExpertConnectionSerializer(serializers.ModelSerializer):
 
 
 
-class ChatMessageSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = ChatMessage
-        fields = ['id', 'connection', 'sender', 'content', 'msg_type', 'is_read', 'created_date']
-        extra_kwargs = {
-            'connection': {'read_only': True},
-            'sender': {'read_only': True},
-            'created_date': {'read_only': True},
-        }
-          
-  
-            

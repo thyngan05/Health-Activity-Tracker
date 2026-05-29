@@ -72,6 +72,13 @@ const ProfileUser = () => {
             right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
             onPress={() => navigation.navigate('Statistics')}
           />
+          <Divider />
+          <List.Item
+            title="Đổi Mật Khẩu"
+            left={() => <View style={S.iconBox}><MaterialCommunityIcons name="lock-reset" size={22} color="#666" /></View>}
+            right={props => <List.Icon {...props} icon="chevron-right" color="#CCC" />}
+            onPress={() => navigation.navigate('ChangePassword')}
+          />
 
         </Card>
 

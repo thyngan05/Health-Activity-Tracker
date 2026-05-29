@@ -6,6 +6,7 @@ from django.db.models import Avg, Sum
 from rest_framework import viewsets, generics, permissions, status
 from rest_framework.response import Response
 
+from apps.accounts.models import UserExpertConnection
 from apps.health_profile.models import DailyTracking
 from apps.workout.models import WorkoutSession
 from .models import HealthReport
@@ -16,11 +17,37 @@ class HealthReportViewSet(viewsets.ViewSet, generics.ListAPIView, generics.Retri
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        queryset = HealthReport.objects.filter(user=self.request.user, active=True)
+        user = self.request.user
+        connection_id = self.request.query_params.get('connection_id')
+
+        if connection_id and user.role == 'expert':
+            try:
+                conn = UserExpertConnection.objects.get(
+                    pk=connection_id, expert__user=user, status='active', active=True
+                )
+                queryset = HealthReport.objects.filter(user=conn.user, active=True)
+            except UserExpertConnection.DoesNotExist:
+                return HealthReport.objects.none()
+        else:
+            queryset = HealthReport.objects.filter(user=user, active=True)
+
         period_type = self.request.query_params.get('period_type')
         if period_type:
             queryset = queryset.filter(period_type=period_type)
         return queryset
+
+    def retrieve(self, request, *args, **kwargs):
+        report = generics.get_object_or_404(HealthReport, pk=kwargs['pk'], active=True)
+        if report.user != request.user:
+            if request.user.role == 'expert':
+                connected = UserExpertConnection.objects.filter(
+                    user=report.user, expert__user=request.user, status='active', active=True
+                ).exists()
+                if not connected:
+                    return Response({'error': 'Không có quyền truy cập.'}, status=status.HTTP_403_FORBIDDEN)
+            else:
+                return Response({'error': 'Không có quyền truy cập.'}, status=status.HTTP_403_FORBIDDEN)
+        return Response(serializers.HealthReportDetailSerializer(report).data)
 
     def get_serializer_class(self):
         if self.action in ['retrieve', 'create']:

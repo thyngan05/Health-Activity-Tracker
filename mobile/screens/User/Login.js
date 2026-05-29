@@ -4,8 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { TextInput, Button, HelperText, Surface } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import GradientBackground from '../../components/GradientBackground';
+import G from '../../styles/Styles';
 import S from './Style';
-import G from '../../styles/Styles'
 import { MyUserContext } from '../../configs/Contexts';
 import Apis, { endpoints, authApis } from '../../configs/Apis';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -43,7 +43,11 @@ const Login = () => {
             const errCode = ex.response?.data?.error;
             if (errCode === 'invalid_grant') setErr('Tài khoản không tồn tại hoặc mật khẩu không đúng!');
             else if (errCode === 'invalid_client') setErr('Lỗi cấu hình hệ thống, vui lòng liên hệ admin!');
-            else if (!ex.response) setErr('Không thể kết nối đến server!');
+            else if (!ex.response) {
+                console.info(ex)
+                setErr('Không thể kết nối đến server!');
+            }
+                
             else setErr('Đăng nhập thất bại, vui lòng thử lại!');
         } finally {
             setLoading(false);

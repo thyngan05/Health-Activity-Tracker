@@ -26,9 +26,7 @@ class ExpertPlanMixin:
     def get_expert_queryset(self, queryset):
         user = self.request.user
         if user.role == 'expert':
-            own    = queryset.filter(user=user, active=True)
-            client = queryset.filter(expert__user=user, active=True)
-            return (own | client).distinct()
+            return queryset.filter(expert__user=user, active=True)
         return queryset.filter(user=user, active=True)
 
     def resolve_owner_kwargs(self, validated_data):

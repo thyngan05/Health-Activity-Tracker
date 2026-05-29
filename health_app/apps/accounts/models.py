@@ -56,16 +56,3 @@ class UserExpertConnection(BaseModel):
         return f"{self.user.username} → {self.expert}"
 
 
-class ChatMessage(BaseModel):
-    class MsgType(models.TextChoices):
-        TEXT = 'text', 'Text'
-
-    connection = models.ForeignKey(UserExpertConnection, on_delete=models.CASCADE, related_name='messages')
-    sender     = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_messages')
-    content    = models.TextField()
-    msg_type   = models.CharField(max_length=10, choices=MsgType.choices, default=MsgType.TEXT)
-    is_read    = models.BooleanField(default=False)
-    # created_date (kế thừa từ BaseModel) đóng vai trò sent_at
-
-    def __str__(self):
-        return f"[{self.msg_type}] {self.sender.email}: {self.content[:40]}"

@@ -1,7 +1,7 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { View, Text } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { Avatar, Card, Button, Divider, Chip } from 'react-native-paper';
+import { Avatar, Card, Button, Divider, Chip, ActivityIndicator } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import Header from '../../components/Header';
@@ -18,17 +18,31 @@ const ExpertProfile = () => {
     const [{ token }] = useContext(MyUserContext);
     const { headerStyle, onScroll } = useHideOnScroll();
 
-    const { expertId, expertData, connection: initConn } = route.params || {};
+    const { expertId, expertData: initData, connection: initConn } = route.params || {};
+    const [expert,     setExpert]     = useState(initData || null);
     const [conn,       setConn]       = useState(initConn || null);
     const [connecting, setConnecting] = useState(false);
+    const [loadingEx,  setLoadingEx]  = useState(!initData);
 
-    const name        = expertData?.name        || 'Tên Chuyên Gia';
-    const role        = expertData?.role        || 'Chuyên Gia';
-    const avatar      = expertData?.avatar      || 'https://i.pravatar.cc/150?img=68';
-    const rating      = expertData?.rating      || '5.0';
-    const bio         = expertData?.bio         || 'Thông tin chuyên gia đang được cập nhật...';
-    const yearsExp    = expertData?.yearsExp    ?? 0;
-    const isAvailable = expertData?.isAvailable ?? true;
+    useEffect(() => {
+        if (!expertId) return;
+        const fetch = async () => {
+            try {
+                const res = await authApis(token).get(endpoints['expert_detail'](expertId));
+                setExpert(res.data);
+            } catch (ex) { console.error(ex); }
+            finally { setLoadingEx(false); }
+        };
+        fetch();
+    }, [expertId]);
+
+    const name        = expert?.name        || expert?.user?.full_name || 'Tên Chuyên Gia';
+    const role        = expert?.specialty   || 'Chuyên Gia';
+    const avatar      = expert?.avatar      || expert?.user?.avatar    || `https://i.pravatar.cc/150?u=${expertId}`;
+    const rating      = expert?.rating      || '5.0';
+    const bio         = expert?.bio         || 'Thông tin chuyên gia đang được cập nhật...';
+    const yearsExp    = expert?.years_experience ?? expert?.yearsExp ?? 0;
+    const isAvailable = expert?.is_available ?? expert?.isAvailable ?? true;
 
     const handleConnect = async () => {
         setConnecting(true);
@@ -83,6 +97,10 @@ const ExpertProfile = () => {
             </Button>
         );
     };
+
+    if (loadingEx && !expert) {
+        return <SafeScreen><ActivityIndicator style={{ marginTop: 80 }} size="large" color="#006B3C" /></SafeScreen>;
+    }
 
     return (
         <SafeScreen>
