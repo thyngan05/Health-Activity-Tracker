@@ -9,7 +9,6 @@ import { authApis, endpoints } from '../../configs/Apis';
 import G from '../../styles/Styles';
 import S from './Style';
 
-/* ── Helpers ── */
 const toISO = (d) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -32,7 +31,6 @@ const sleepText = (hours) => {
     return m > 0 ? `${h}h ${m}m` : `${h}h`;
 };
 
-/* ─────────────────────────────────────────────── */
 const HealthHistory = () => {
     const navigation       = useNavigation();
     const [{ token }]      = useContext(MyUserContext);
@@ -48,7 +46,6 @@ const HealthHistory = () => {
     const [loadingDetail,  setLoadingDetail]  = useState(false);
     const [refreshing,     setRefreshing]     = useState(false);
 
-    /* ── Tải toàn bộ list + health profile ── */
     const loadData = useCallback(async (silent = false) => {
         if (!silent) setLoadingList(true);
         try {
@@ -76,7 +73,6 @@ const HealthHistory = () => {
         setRefreshing(false);
     }, [loadData]);
 
-    /* ── Fetch detail (heart_rate) khi đổi ngày ── */
     const fetchDetail = useCallback(async (trackingId) => {
         if (!trackingId) { setDetail(null); return; }
         try {
@@ -96,14 +92,12 @@ const HealthHistory = () => {
         fetchDetail(tracked?.id ?? null);
     }, [currentDate, dateMap]);
 
-    /* ── Navigation ── */
     const goOlder  = () => setCurrentDate(d => addDays(d, -1));
     const goNewer  = () => {
         if (currentDate < TODAY) setCurrentDate(d => addDays(d, 1));
     };
     const isToday  = toISO(currentDate) === toISO(TODAY);
 
-    /* ── Data cho ngày đang xem ── */
     const currentISO  = toISO(currentDate);
     const tracking    = dateMap[currentISO] || null;
     const waterMl     = tracking?.water_ml        || 0;
@@ -117,11 +111,9 @@ const HealthHistory = () => {
     const stepsGoal    = profile?.daily_steps_goal    || 10000;
     const waterPercent = Math.min(Math.round((waterMl / waterGoalMl) * 100), 100);
 
-    /* ── 7 ngày gần nhất để vẽ bar chart (kết thúc ở TODAY) ── */
     const last7 = Array.from({ length: 7 }, (_, i) => toISO(addDays(TODAY, i - 6)));
     const maxSteps = Math.max(...last7.map(d => dateMap[d]?.steps || 0), 1);
 
-    /* ── Loading ── */
     if (loadingList) {
         return (
             <SafeAreaView style={[G.safeArea, { justifyContent: 'center', alignItems: 'center' }]}>
@@ -146,7 +138,6 @@ const HealthHistory = () => {
             }
         >
 
-                {/* ── Header ── */}
                 <View style={S.historyHeader}>
                     <TouchableOpacity onPress={() => navigation.goBack()}>
                         <MaterialCommunityIcons name="chevron-left" size={32} color="#1A1A1A" />
@@ -155,9 +146,7 @@ const HealthHistory = () => {
                     <View style={{ width: 35 }} />
                 </View>
 
-                {/* ── Date selector ── */}
                 <View style={S.dateSelector}>
-                    {/* ← Ngày cũ hơn */}
                     <TouchableOpacity onPress={goOlder} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
                         <MaterialCommunityIcons name="chevron-left" size={30} color="#555" />
                     </TouchableOpacity>
@@ -172,13 +161,11 @@ const HealthHistory = () => {
                         )}
                     </View>
 
-                    {/* → Ngày mới hơn — mờ khi đang ở hôm nay */}
                     <TouchableOpacity onPress={goNewer} disabled={isToday} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
                         <MaterialCommunityIcons name="chevron-right" size={30} color={isToday ? '#DDD' : '#555'} />
                     </TouchableOpacity>
                 </View>
 
-                {/* ── Không có data ngày này ── */}
                 {!tracking && (
                     <View style={{ backgroundColor: '#FFF8E1', borderRadius: 16, padding: 20, marginBottom: 16, alignItems: 'center' }}>
                         <MaterialCommunityIcons name="calendar-remove" size={40} color="#F9A825" />
@@ -189,7 +176,6 @@ const HealthHistory = () => {
                     </View>
                 )}
 
-                {/* ── 1. Nước ── */}
                 <View style={S.card}>
                     <View style={S.cardHeaderRow}>
                         <Text style={S.cardHeaderTitle}>Lượng Nước</Text>
@@ -216,7 +202,6 @@ const HealthHistory = () => {
                     </View>
                 </View>
 
-                {/* ── 2. Bước chân + bar chart 7 ngày ── */}
                 <View style={S.card}>
                     <View style={S.cardHeaderRow}>
                         <Text style={S.cardHeaderTitle}>Bước Chân</Text>
@@ -229,7 +214,6 @@ const HealthHistory = () => {
                         Mục tiêu: {stepsGoal.toLocaleString('vi-VN')} bước{steps >= stepsGoal && steps > 0 ? '  ✅' : ''}
                     </Text>
 
-                    {/* Bars */}
                     <View style={{ flexDirection: 'row', alignItems: 'flex-end', height: 56, gap: 3 }}>
                         {last7.map((isoDate) => {
                             const s   = dateMap[isoDate]?.steps || 0;
@@ -250,7 +234,6 @@ const HealthHistory = () => {
                             );
                         })}
                     </View>
-                    {/* Date labels */}
                     <View style={{ flexDirection: 'row', marginTop: 5, gap: 3 }}>
                         {last7.map((isoDate) => {
                             const sel = isoDate === currentISO;
@@ -274,7 +257,6 @@ const HealthHistory = () => {
                     )}
                 </View>
 
-                {/* ── 3. Nhịp tim ── */}
                 <View style={S.card}>
                     <View style={S.cardHeaderRow}>
                         <Text style={S.cardHeaderTitle}>Nhịp Tim</Text>
@@ -305,7 +287,6 @@ const HealthHistory = () => {
                     )}
                 </View>
 
-                {/* ── 4. Giấc ngủ ── */}
                 <View style={S.card}>
                     <View style={S.cardHeaderRow}>
                         <Text style={S.cardHeaderTitle}>Giấc Ngủ</Text>

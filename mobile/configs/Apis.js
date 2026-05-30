@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'http://192.168.100.223:8000/';
+const BASE_URL = 'http://192.168.100.201:8000/';
 
 export const endpoints = {
     // AUTH
