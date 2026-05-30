@@ -12,9 +12,7 @@ import { authApis, endpoints } from '../../configs/Apis';
 import G from '../../styles/Styles';
 import S from './Style';
 
-/* ── Helpers chuyển đổi ngày ── */
 const toDisplayDate = (isoStr) => {
-    // 'yyyy-mm-dd' → 'dd/mm/yyyy'
     if (!isoStr) return '';
     const [y, m, d] = isoStr.split('-');
     if (!y || !m || !d) return isoStr;
@@ -22,7 +20,6 @@ const toDisplayDate = (isoStr) => {
 };
 
 const toISODate = (display) => {
-    // 'dd/mm/yyyy' → 'yyyy-mm-dd'
     if (!display) return null;
     const parts = display.split('/');
     if (parts.length !== 3) return null;
@@ -31,7 +28,6 @@ const toISODate = (display) => {
     return `${y}-${m}-${d}`;
 };
 
-/* ── Config ── */
 const GOALS = [
     { key: 'lose',     icon: 'trending-down', color: '#E6F4EA', iconColor: '#006B3C', title: 'Giảm Cân',  desc: 'Đốt mỡ và săn chắc cơ thể' },
     { key: 'gain',     icon: 'dumbbell',       color: '#E8F0FE', iconColor: '#1967D2', title: 'Tăng Cơ',   desc: 'Tăng sức mạnh và khối lượng cơ' },
@@ -51,7 +47,6 @@ const ProfileHealth = () => {
     const navigation = useNavigation();
     const [{ token }] = useContext(MyUserContext);
 
-    /* Form state */
     const [gender,       setGender]       = useState('male');
     const [dob,          setDob]          = useState('');
     const [height,       setHeight]       = useState('');
@@ -60,13 +55,11 @@ const ProfileHealth = () => {
     const [goal,         setGoal]         = useState('maintain');
     const [activity,     setActivity]     = useState('light');
 
-    /* UI state */
     const [loading,  setLoading]  = useState(true);
     const [saving,   setSaving]   = useState(false);
     const [dobError, setDobError] = useState('');
     const [bmi,      setBmi]      = useState(null);
 
-    /* ── Load profile khi mở màn hình ── */
     useEffect(() => {
         const load = async () => {
             try {
@@ -89,7 +82,6 @@ const ProfileHealth = () => {
         load();
     }, []);
 
-    /* ── Validate DOB ── */
     const validateDob = (val) => {
         setDob(val);
         if (!val) { setDobError(''); return; }
@@ -101,7 +93,6 @@ const ProfileHealth = () => {
         }
     };
 
-    /* ── Save ── */
     const save = async () => {
         if (dobError) { Alert.alert('Lỗi', 'Ngày sinh không hợp lệ'); return; }
         const isoDate = toISODate(dob);
@@ -132,7 +123,6 @@ const ProfileHealth = () => {
         }
     };
 
-    /* ── Loading skeleton ── */
     if (loading) {
         return (
             <SafeAreaView style={[G.safeArea, { justifyContent: 'center', alignItems: 'center' }]}>
