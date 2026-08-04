@@ -45,3 +45,4 @@ quenmatkhau.txt
 .DS_Store
 Thumbs.db
 *.log
+functions/configs/serviceAccountKey.json
