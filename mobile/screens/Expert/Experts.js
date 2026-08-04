@@ -27,7 +27,8 @@ const Experts = () => {
     const [selectedCat, setSelectedCat] = useState(0);
 
     useEffect(() => {
-        if (token) loadConnections();
+        if (token)
+            loadConnections();
     }, []);
 
     useEffect(() => {
@@ -39,8 +40,10 @@ const Experts = () => {
         setLoading(true);
         try {
             const params = new URLSearchParams();
-            if (query.trim()) params.append('q', query.trim());
-            if (selectedCat > 0) params.append('specialty', CATEGORIES[selectedCat]);
+            if (query.trim())
+                params.append('q', query.trim());
+            if (selectedCat > 0)
+                params.append('specialty', CATEGORIES[selectedCat]);
             const url = `${endpoints['experts']}${params.toString() ? '?' + params.toString() : ''}`;
             const res = await Apis.get(url);
             setExperts(res.data.results || res.data);
@@ -53,7 +56,8 @@ const Experts = () => {
             const res = await authApis(token).get(endpoints['connections']);
             const map = {};
             (res.data.results || res.data).forEach(c => {
-                if (c.status !== 'ended') map[c.expert] = { id: c.id, status: c.status };
+                if (c.status !== 'ended')
+                map[c.expert] = { id: c.id, status: c.status };
             });
             setConnMap(map);
         } catch (ex) { console.error(ex); }

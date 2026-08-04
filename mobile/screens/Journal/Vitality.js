@@ -10,7 +10,6 @@ import { MyUserContext } from '../../configs/Contexts';
 import { authApis, endpoints } from '../../configs/Apis';
 import S from './Style';
 
-/* ─── Mood config ─── */
 const MOODS = [
     { id: 'bad',     label: 'Tệ',         emoji: 'emoticon-sad',     color: '#FFB74D', energy: 2 },
     { id: 'neutral', label: 'Bình thường', emoji: 'emoticon-neutral', color: '#FFF176', energy: 5 },
@@ -20,7 +19,6 @@ const MOODS = [
 const MOOD_MAP = {};
 MOODS.forEach(m => { MOOD_MAP[m.id] = m; });
 
-/* ─── Helpers ─── */
 const getTodayStr = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -47,33 +45,28 @@ const formatDateTime = (isoStr) => {
     }
 };
 
-/* ─── Component ─── */
 const Vitality = () => {
     const [user] = useContext(MyUserContext);
     const token = user?.token;
     const { headerStyle, onScroll } = useHideOnScroll();
 
-    /* Form state */
     const [todayEntry,   setTodayEntry]   = useState(null);
     const [selectedMood, setSelectedMood] = useState('good');
     const [energyLevel,  setEnergyLevel]  = useState(7);
     const [note,         setNote]         = useState('');
     const [saving,       setSaving]       = useState(false);
 
-    /* Session picker */
     const [selectedSession,      setSelectedSession]      = useState(null);
     const [sessions,             setSessions]             = useState([]);
     const [sessionPickerVisible, setSessionPickerVisible] = useState(false);
     const [loadingSessions,      setLoadingSessions]      = useState(false);
 
-    /* List state */
     const [entries,    setEntries]    = useState([]);
     const [loading,    setLoading]    = useState(false);
     const [refreshing, setRefreshing] = useState(false);
     const [page,       setPage]       = useState(1);
     const [hasMore,    setHasMore]    = useState(true);
 
-    /* ── Load danh sách nhật ký ── */
     const loadEntries = useCallback(async (pageNum) => {
         try {
             setLoading(true);
@@ -83,7 +76,6 @@ const Vitality = () => {
             const today = getTodayStr();
 
             if (pageNum === 1) {
-                /* Tìm entry hôm nay để prefill form */
                 const todayItem = items.find(e => e.entry_date === today);
                 if (todayItem) {
                     const detRes = await authApis(token).get(endpoints['journal_detail'](todayItem.id));
@@ -118,7 +110,6 @@ const Vitality = () => {
         loadSessions();
     }, []);
 
-    /* ── Load danh sách buổi tập để chọn ── */
     const loadSessions = useCallback(async () => {
         try {
             setLoadingSessions(true);
@@ -131,7 +122,6 @@ const Vitality = () => {
         }
     }, [token]);
 
-    /* ── Pull-to-refresh ── */
     const onRefresh = useCallback(async () => {
         setRefreshing(true);
         setPage(1);
@@ -139,7 +129,6 @@ const Vitality = () => {
         setRefreshing(false);
     }, [loadEntries, loadSessions]);
 
-    /* ── Load more khi scroll gần cuối (JS-side, tách khỏi worklet onScroll) ── */
     const handleScrollEnd = useCallback((e) => {
         if (!hasMore || loading) return;
         const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
@@ -151,7 +140,6 @@ const Vitality = () => {
         }
     }, [hasMore, loading, page, loadEntries]);
 
-    /* ── Lưu nhật ký ── */
     const saveJournal = useCallback(async () => {
         if (!note.trim()) {
             Alert.alert('Thiếu nội dung', 'Vui lòng nhập ghi chú trước khi lưu.');
@@ -184,7 +172,6 @@ const Vitality = () => {
         }
     }, [token, todayEntry, selectedMood, energyLevel, note, selectedSession, loadEntries]);
 
-    /* ── Xóa entry ── */
     const deleteEntry = useCallback((id) => {
         Alert.alert(
             'Xóa nhật ký',

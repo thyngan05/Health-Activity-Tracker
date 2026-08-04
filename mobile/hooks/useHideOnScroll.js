@@ -13,7 +13,6 @@ export default function useHideOnScroll() {
             lastY.value = y;
             clampVal.value = Math.min(Math.max(clampVal.value + diff, 0), HEADER_HEIGHT);
         },
-        // Snap về 0 (hiện) hoặc HEADER_HEIGHT (ẩn) khi ngón tay nhả — tránh trạng thái nửa vời
         onEndDrag: () => {
             clampVal.value = withTiming(
                 clampVal.value < HEADER_HEIGHT / 2 ? 0 : HEADER_HEIGHT,

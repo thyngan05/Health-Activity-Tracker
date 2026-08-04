@@ -11,7 +11,6 @@ import SafeScreen from '../../components/SafeScreen';
 import G from '../../styles/Styles';
 import { AddExerciseStyles as S } from './Style';
 
-// ─── Constants ────────────────────────────────────────────────
 const DIFF_LABELS = { easy: 'Dễ', medium: 'T.Bình', hard: 'Khó' };
 const DIFF_COLORS = { easy: '#4CAF50', medium: '#FF9800', hard: '#F44336' };
 const DIFF_ALL = [
@@ -23,12 +22,10 @@ const DIFF_ALL = [
 const DAY_VN = { Mon: 'Thứ 2', Tue: 'Thứ 3', Wed: 'Thứ 4', Thu: 'Thứ 5', Fri: 'Thứ 6', Sat: 'Thứ 7', Sun: 'CN' };
 const INIT_FORM = { sets: '3', reps: '10', durMin: '15' };
 
-// ─── AddExerciseToPlan ────────────────────────────────────────
 const AddExerciseToPlan = ({ route, navigation }) => {
     const { planId, day } = route.params;
     const [userState] = useContext(MyUserContext);
 
-    // List
     const [exercises, setExercises] = useState([]);
     const [loading, setLoading]     = useState(false);
     const [q, setQ]                 = useState('');
@@ -37,28 +34,23 @@ const AddExerciseToPlan = ({ route, navigation }) => {
     const [page, setPage]           = useState(1);
     const [hasMore, setHasMore]     = useState(true);
 
-    // Muscle groups
     const [muscles, setMuscles] = useState([]);
 
-    // Modal
     const [selected, setSelected] = useState(null);
     const [showModal, setShowModal] = useState(false);
     const [adding, setAdding]     = useState(false);
     const [form, setForm]         = useState(INIT_FORM);
 
-    // Set nav title
     useEffect(() => {
         navigation.setOptions({ title: `Thêm bài tập · ${DAY_VN[day] || day}` });
     }, [day]);
 
-    // Load muscle groups once
     useEffect(() => {
         authApis(userState.token).get(endpoints['muscle_groups'])
             .then(res => setMuscles(res.data.results || res.data))
             .catch(() => {});
     }, []);
 
-    // Debounce + reset khi filter thay đổi
     useEffect(() => {
         const timer = setTimeout(() => {
             setExercises([]);
@@ -69,9 +61,9 @@ const AddExerciseToPlan = ({ route, navigation }) => {
         return () => clearTimeout(timer);
     }, [q, diffFilter, muscleFilter]);
 
-    // Load thêm khi scroll
     useEffect(() => {
-        if (page > 1 && hasMore) loadEx(page, q, diffFilter, muscleFilter);
+        if (page > 1 && hasMore)
+            loadEx(page, q, diffFilter, muscleFilter);
     }, [page]);
 
     const loadEx = async (p, query, diff, muscle) => {
@@ -84,14 +76,19 @@ const AddExerciseToPlan = ({ route, navigation }) => {
             if (muscle) url += `&muscle=${muscle}`;
             const res  = await authApis(userState.token).get(url);
             const data = res.data.results || res.data;
-            if (p === 1) setExercises(data);
-            else setExercises(prev => [...prev, ...data]);
-            if (!res.data.next) setHasMore(false);
+            if (p === 1)
+                setExercises(data);
+            else
+                setExercises(prev => [...prev, ...data]);
+            if (!res.data.next)
+                setHasMore(false);
         } catch (ex) { console.error(ex); }
         finally { setLoading(false); }
     };
 
-    const loadMore = () => { if (!loading && hasMore) setPage(p => p + 1); };
+    const loadMore = () => {
+        if (!loading && hasMore)
+            setPage(p => p + 1); };
 
     const openModal = (ex) => {
         setSelected(ex);
@@ -126,7 +123,6 @@ const AddExerciseToPlan = ({ route, navigation }) => {
         finally { setAdding(false); }
     };
 
-    // ── Render 1 bài tập ─────────────────────────────────────
     const renderExercise = ({ item }) => {
         const diffColor = DIFF_COLORS[item.difficulty] || '#9E9E9E';
         return (
@@ -182,10 +178,8 @@ const AddExerciseToPlan = ({ route, navigation }) => {
         );
     };
 
-    // ─── Render ───────────────────────────────────────────────
     return (
         <SafeScreen>
-            {/* ── Searchbar ───────────────────────────────── */}
             <View style={S.searchWrap}>
                 <Searchbar
                     placeholder="Tìm bài tập, nhóm cơ..."
@@ -199,7 +193,6 @@ const AddExerciseToPlan = ({ route, navigation }) => {
                 />
             </View>
 
-            {/* ── Difficulty chips ─────────────────────────── */}
             <View style={S.filterSection}>
                 <Text style={S.sectionLabel}>Độ khó</Text>
                 <View style={S.chipRow}>
@@ -228,7 +221,6 @@ const AddExerciseToPlan = ({ route, navigation }) => {
                 </View>
             </View>
 
-            {/* ── Muscle group chips ───────────────────────── */}
             {muscles.length > 0 && (
                 <View style={S.filterSection}>
                     <Text style={S.sectionLabel}>Nhóm cơ</Text>
@@ -255,7 +247,6 @@ const AddExerciseToPlan = ({ route, navigation }) => {
                 </View>
             )}
 
-            {/* ── Exercise list ─────────────────────────────── */}
             <FlatList
                 data={exercises}
                 keyExtractor={item => item.id.toString()}
@@ -280,7 +271,6 @@ const AddExerciseToPlan = ({ route, navigation }) => {
                 }
             />
 
-            {/* ── Modal nhập sets / reps / duration ─────────── */}
             <Modal
                 visible={showModal}
                 transparent
@@ -322,7 +312,6 @@ const AddExerciseToPlan = ({ route, navigation }) => {
 
                         <Text style={S.sheetSectionLabel}>Thiết lập thông số</Text>
 
-                        {/* Inputs: hiệp / lần / phút */}
                         <View style={S.inputRow}>
                             {[
                                 { key: 'sets',   label: 'Số hiệp'  },

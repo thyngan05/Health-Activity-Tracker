@@ -16,7 +16,6 @@ import S from './Style';
 import { authApis, endpoints } from '../../configs/Apis';
 import { MyUserContext }        from '../../configs/Contexts';
 
-// ─── Constants ────────────────────────────────────────────────────────────────
 
 const DAY_MAP = { 0: 'Sun', 1: 'Mon', 2: 'Tue', 3: 'Wed', 4: 'Thu', 5: 'Fri', 6: 'Sat' };
 const VN_DAY  = { Mon: 'Thứ Hai', Tue: 'Thứ Ba', Wed: 'Thứ Tư', Thu: 'Thứ Năm', Fri: 'Thứ Sáu', Sat: 'Thứ Bảy', Sun: 'Chủ Nhật' };
@@ -42,7 +41,6 @@ const generateDays = () => {
     });
 };
 
-// ─── Component ────────────────────────────────────────────────────────────────
 
 const Meals = () => {
     const navigation = useNavigation();
@@ -51,33 +49,28 @@ const Meals = () => {
     const [{ token }] = useContext(MyUserContext);
     const { planId, planName } = route.params ?? {};
 
-    // ── State ────────────────────────────────────────────────────────────────
     const [days, setDays]               = useState(generateDays);
     const [selectedDay, setSelectedDay] = useState(DAY_MAP[new Date().getDay()]);
     const [plan, setPlan]               = useState(null);
     const [loading, setLoading]         = useState(false);
     const [error, setError]             = useState(null);
 
-    // Add meal modal
     const [mealModal,  setMealModal]  = useState(false);
     const [mealType,   setMealType]   = useState('breakfast');
     const [mealName,   setMealName]   = useState('');
     const [savingMeal, setSavingMeal] = useState(false);
 
-    // AI suggestion
     const [aiModal,    setAiModal]    = useState(false);
     const [aiLoading,  setAiLoading]  = useState(false);
     const [aiResult,   setAiResult]   = useState(null);
     const [aiError,    setAiError]    = useState(null);
     const [aiApplying, setAiApplying] = useState(false);
 
-    // AI — bước hỏi bệnh nền (khi medical_conditions chưa được set)
     const [conditionStep,   setConditionStep]   = useState(false);
-    const [conditionChoice, setConditionChoice] = useState(null); // 'yes' | 'no'
+    const [conditionChoice, setConditionChoice] = useState(null);
     const [conditionInput,  setConditionInput]  = useState('');
     const [conditionSaving, setConditionSaving] = useState(false);
 
-    // ── Fetch plan ───────────────────────────────────────────────────────────
     const loadPlan = useCallback(async () => {
         if (!token || !planId) return;
         try {
@@ -95,7 +88,6 @@ const Meals = () => {
 
     useFocusEffect(useCallback(() => { loadPlan(); }, [loadPlan]));
 
-    // ── Derived ──────────────────────────────────────────────────────────────
     const mealsForDay  = plan?.meals?.filter(m => m.day_of_week === selectedDay) ?? [];
     const totalCal     = mealsForDay.reduce((s, m) => s + (m.total_calories  ?? 0), 0);
     const totalProtein = mealsForDay.reduce((s, m) => s + parseFloat(m.total_protein_g ?? 0), 0);
@@ -110,7 +102,6 @@ const Meals = () => {
         return acc;
     }, {});
 
-    // ── Handlers ─────────────────────────────────────────────────────────────
     const selectDay = (item) => {
         setDays(prev => prev.map(d => ({ ...d, selected: d.dayCode === item.dayCode })));
         setSelectedDay(item.dayCode);
@@ -140,13 +131,11 @@ const Meals = () => {
         }
     };
 
-    // Patch meal macros directly (called from MealRow)
     const patchMeal = useCallback(async (mealId, data) => {
         await authApis(token).patch(endpoints['meal_detail'](mealId), data);
         loadPlan();
     }, [token, loadPlan]);
 
-    // Delete meal
     const deleteMeal = useCallback((mealId, mealName) => {
         Alert.alert(
             'Xóa bữa ăn',
@@ -169,9 +158,6 @@ const Meals = () => {
         );
     }, [token, loadPlan]);
 
-    // ── AI handlers ──────────────────────────────────────────────────────────
-
-    // Gọi Gemini thực sự — dùng sau khi đã xác nhận bệnh nền
     const callAiSuggest = useCallback(async () => {
         setConditionStep(false);
         setAiLoading(true);
@@ -192,7 +178,6 @@ const Meals = () => {
         }
     }, [token, planId, selectedDay]);
 
-    // Mở modal — kiểm tra bệnh nền trước
     const openAiModal = useCallback(async () => {
         setAiModal(true);
         setAiResult(null);
@@ -200,7 +185,7 @@ const Meals = () => {
         setConditionStep(false);
         setConditionChoice(null);
         setConditionInput('');
-        setAiLoading(true); // spinner trong lúc fetch profile
+        setAiLoading(true);
 
         try {
             const profileRes = await authApis(token).get(endpoints['health_profile']);
@@ -210,16 +195,13 @@ const Meals = () => {
                 setAiLoading(false);
                 setConditionStep(true);
             } else {
-                // Đã có bệnh nền → gọi AI luôn
                 callAiSuggest();
             }
         } catch {
-            // Không lấy được profile → vẫn gọi AI bình thường
             callAiSuggest();
         }
     }, [token, callAiSuggest]);
 
-    // Xác nhận bệnh nền → PATCH profile (nếu có) rồi gọi AI
     const handleConditionConfirm = useCallback(async () => {
         if (conditionChoice === 'yes' && conditionInput.trim()) {
             try {
@@ -261,7 +243,6 @@ const Meals = () => {
         }
     }, [token, planId, selectedDay, aiResult, loadPlan]);
 
-    // ── Render ───────────────────────────────────────────────────────────────
     return (
         <SafeScreen>
             <Header headerStyle={headerStyle} />
@@ -272,7 +253,6 @@ const Meals = () => {
                 onScroll={onScroll}
                 scrollEventThrottle={16}
             >
-                {/* ── Plan Title / Back button — scrolls with content ── */}
                 <View style={[G.subHeader, { marginBottom: 8, flexWrap: 'wrap', paddingHorizontal: 8 }]}>
                     <TouchableOpacity  onPress={() => navigation.goBack()} style={G.backBtn}>
                         <MaterialCommunityIcons name="chevron-left" size={20} color="#1A1A1A" />
@@ -285,10 +265,8 @@ const Meals = () => {
                     )}
                 </View>
 
-                {/* ── Padded content area ── */}
                 <View style={{ paddingHorizontal: 20}}>
 
-                {/* ── Calendar Strip ── */}
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={S.calendarStrip}>
                     {days.map((item, i) => (
                         <TouchableOpacity
@@ -312,7 +290,6 @@ const Meals = () => {
                     </View>
                 ) : plan ? (
                     <>
-                        {/* ── Calories Card ── */}
                         <Card style={{ marginBottom: 16, backgroundColor: '#006B3C' }}>
                             <Card.Content>
                                 <Text style={[S.cardLabel, { color: '#FFF' }]}>Calo hôm nay</Text>
@@ -333,7 +310,6 @@ const Meals = () => {
                             </Card.Content>
                         </Card>
 
-                        {/* ── Macros Grid ── */}
                         <View style={S.macroGrid}>
                             <MacroBox label="Tinh bột" value={`${totalCarb.toFixed(1)}g`}    goal={`/ ${Math.round(goalCal * 0.5 / 4)}g`}  icon="nutrition" color="#2CCB70" />
                             <MacroBox label="Đạm"      value={`${totalProtein.toFixed(1)}g`}  goal={`/ ${Math.round(goalCal * 0.25 / 4)}g`} icon="arm-flex"  color="#FF823A" />
@@ -341,7 +317,6 @@ const Meals = () => {
                             <MacroBox label="Ngày"     value={days.find(d => d.selected)?.day ?? '—'} goal={days.find(d => d.selected)?.date ?? ''} icon="calendar" color="#9C27B0" />
                         </View>
 
-                        {/* ── AI Suggest Button ── */}
                         <TouchableOpacity
                             onPress={openAiModal}
                             style={{
@@ -356,7 +331,6 @@ const Meals = () => {
                             </Text>
                         </TouchableOpacity>
 
-                        {/* ── Meal Sections ── */}
                         <Text style={S.sectionTitle}>
                             Bữa ăn — {days.find(d => d.selected)?.day}
                         </Text>
@@ -377,7 +351,6 @@ const Meals = () => {
                 </View>
             </Animated.ScrollView>
 
-            {/* ══ Add Meal Modal ══ */}
             <Modal visible={mealModal} transparent animationType="slide" onRequestClose={() => setMealModal(false)}>
                 <KeyboardAvoidingView
                     behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -425,14 +398,13 @@ const Meals = () => {
                     </View>
                 </KeyboardAvoidingView>
             </Modal>
-            {/* ══ AI Suggestion Modal ══ */}
+
             <Modal visible={aiModal} transparent animationType="slide" onRequestClose={() => setAiModal(false)}>
                 <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.45)' }}>
                     <View style={{
                         backgroundColor: '#FFF', borderTopLeftRadius: 24, borderTopRightRadius: 24,
                         padding: 20, maxHeight: '85%',
                     }}>
-                        {/* Header */}
                         <View style={[G.rowBetween, { marginBottom: 4 }]}>
                             <View style={G.rowCenter}>
                                 <MaterialCommunityIcons name="robot-outline" size={24} color="#006B3C" />
@@ -446,9 +418,7 @@ const Meals = () => {
                             Ngày: {VN_DAY[selectedDay] ?? selectedDay}
                         </Text>
 
-                        {/* Body */}
                         {conditionStep ? (
-                            /* ── Bước hỏi bệnh nền ── */
                             <View style={{ paddingVertical: 8 }}>
                                 <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#1A1A1A', marginBottom: 8 }}>
                                     Bạn có bệnh nền không?
@@ -457,7 +427,6 @@ const Meals = () => {
                                     Thông tin này giúp AI gợi ý thực đơn phù hợp với sức khoẻ của bạn.
                                 </Text>
 
-                                {/* Lựa chọn Có / Không */}
                                 <View style={[G.row, { marginBottom: 12 }]}>
                                     <TouchableOpacity
                                         onPress={() => setConditionChoice('no')}
@@ -485,7 +454,6 @@ const Meals = () => {
                                     </TouchableOpacity>
                                 </View>
 
-                                {/* Input bệnh nền — chỉ hiện khi chọn "Có" */}
                                 {conditionChoice === 'yes' && (
                                     <TextInput
                                         label="Bệnh nền của bạn"
@@ -529,7 +497,6 @@ const Meals = () => {
                             </View>
                         ) : aiResult ? (
                             <ScrollView showsVerticalScrollIndicator={false} style={{ flexGrow: 0 }}>
-                                {/* AI note */}
                                 {!!aiResult.ai_note && (
                                     <View style={{
                                         backgroundColor: '#FFF8E1', borderRadius: 10, padding: 10,
@@ -540,12 +507,10 @@ const Meals = () => {
                                     </View>
                                 )}
 
-                                {/* Meal cards */}
                                 {aiResult.meals?.map((m, i) => (
                                     <AiMealCard key={i} meal={m} />
                                 ))}
 
-                                {/* Total */}
                                 <View style={{
                                     flexDirection: 'row', justifyContent: 'space-between',
                                     backgroundColor: '#F0FFF4', borderRadius: 10, padding: 12, marginTop: 4, marginBottom: 12,
@@ -556,7 +521,6 @@ const Meals = () => {
                                     </Text>
                                 </View>
 
-                                {/* Apply button */}
                                 <Button
                                     mode="contained"
                                     onPress={applyAISuggestion}
@@ -577,8 +541,6 @@ const Meals = () => {
         </SafeScreen>
     );
 };
-
-// ─── MealTypeCard ─────────────────────────────────────────────────────────────
 
 const MealTypeCard = ({ title, icon, meals, onAddMeal, onPatchMeal, onDeleteMeal }) => {
     const totalCal = meals.reduce((s, m) => s + (m.total_calories ?? 0), 0);
@@ -620,9 +582,6 @@ const MealTypeCard = ({ title, icon, meals, onAddMeal, onPatchMeal, onDeleteMeal
     );
 };
 
-// ─── MealRow — tap để mở inline edit macro ───────────────────────────────────
-
-// Convert 0 → '' so 0 is shown only as placeholder, not pre-filled value
 const toField = (v) => { const n = parseFloat(v ?? 0); return n === 0 ? '' : String(n); };
 
 const MealRow = ({ meal, onPatch, onDelete }) => {
@@ -636,7 +595,6 @@ const MealRow = ({ meal, onPatch, onDelete }) => {
         fat:      toField(meal.total_fat_g),
     });
 
-    // Sync form khi data reload (chỉ khi không đang edit)
     useEffect(() => {
         if (!expanded) {
             setForm({
@@ -669,7 +627,6 @@ const MealRow = ({ meal, onPatch, onDelete }) => {
 
     return (
         <View style={{ paddingVertical: 4 }}>
-            {/* Summary row — tap to expand, swipe-hint trash on right */}
             <TouchableOpacity onPress={() => setExpanded(e => !e)} activeOpacity={0.7}>
                 <View style={G.rowBetween}>
                     <Text style={[S.mealName, { flex: 1 }]}>{meal.meal_name}</Text>
@@ -690,7 +647,6 @@ const MealRow = ({ meal, onPatch, onDelete }) => {
                 </Text>
             </TouchableOpacity>
 
-            {/* Inline macro edit */}
             {expanded && (
                 <View style={{ marginTop: 10 }}>
                     <TextInput
@@ -768,7 +724,6 @@ const MealRow = ({ meal, onPatch, onDelete }) => {
     );
 };
 
-// ─── AiMealCard ──────────────────────────────────────────────────────────────
 
 const AI_MEAL_ICONS = { breakfast: 'coffee', lunch: 'food', dinner: 'food-variant', snack: 'cookie' };
 const AI_MEAL_LABEL = { breakfast: 'Bữa Sáng', lunch: 'Bữa Trưa', dinner: 'Bữa Tối', snack: 'Bữa Phụ' };
@@ -827,7 +782,6 @@ const AiMealCard = ({ meal }) => {
     );
 };
 
-// ─── MacroBox ─────────────────────────────────────────────────────────────────
 
 const MacroBox = ({ label, value, goal, icon, color }) => (
     <Card style={{ width: '48%', marginBottom: 12 }}>

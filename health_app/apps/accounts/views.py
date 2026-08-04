@@ -21,7 +21,6 @@ class UserViewSet(viewsets.ViewSet, generics.ListAPIView):
         if self.action == 'list':
             return [permissions.IsAdminUser()]
         return [permissions.IsAuthenticated()]
-    #Xem hồ sơ của chính mình và cập nhập hồ sơ
     @action(methods=['get', 'patch'], url_path='current-user', detail=False)
     def current_user(self, request):
         u = request.user
@@ -29,7 +28,7 @@ class UserViewSet(viewsets.ViewSet, generics.ListAPIView):
             s = serializers.SimpleUserSerializer(u, data=request.data, partial=True)
             s.is_valid(raise_exception=True)
             u = s.save()
-        return Response(serializers.UserSerializer(u).data, status=status.HTTP_200_OK)# trả lại 1 User đầy đủ để Cho Mobile biết 
+        return Response(serializers.UserSerializer(u).data, status=status.HTTP_200_OK)
 
     @action(methods=['patch'], url_path='current-user/change-password', detail=False,permission_classes=[permissions.IsAuthenticated])
     def change_password(self, request):
@@ -49,18 +48,17 @@ class ForgotPasswordView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
-        s = serializers.ForgotPasswordSerializer(data=request.data) #tạo 1 serializer 
-        s.is_valid(raise_exception=True) #check dữ liệu
-        email = s.validated_data['email'] # lấy email mà user gửi lên
+        s = serializers.ForgotPasswordSerializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        email = s.validated_data['email']
 
         try:
-            User.objects.get(email=email, is_active=True) #kiểm tra xem email có tồn tại không
+            User.objects.get(email=email, is_active=True)
         except User.DoesNotExist:
             return Response({'error': 'Email không tồn tại trong hệ thống.'}, status=status.HTTP_404_NOT_FOUND)
 
-        otp = str(random.randint(100000, 999999)) # tạo OTP
-        cache.set(f'password_reset_otp:{email}', otp, timeout=600) # lưu cache(của DRF) để phòng trường hợp OTP còn hiệu lực hay ko, tránh việc OTP đã gửi client chưa nhận mà đã 
-
+        otp = str(random.randint(100000, 999999))
+        cache.set(f'password_reset_otp:{email}', otp, timeout=600)
         send_mail(
             subject='[HealthTrack] Mã xác thực đặt lại mật khẩu',
             message=f'Mã OTP của bạn là: {otp}\nMã có hiệu lực trong 10 phút. Không chia sẻ mã này với ai.',
@@ -167,7 +165,6 @@ class UserExpertConnectionViewSet(viewsets.ViewSet, generics.ListAPIView):
         s.is_valid(raise_exception=True)
         conn = s.save()
 
-        # Tạo notification khi expert chấp nhận kết nối
         if old_status == 'pending' and conn.status == 'active':
             expert_name = conn.expert.user.full_name or conn.expert.user.username
             Notification.objects.create(

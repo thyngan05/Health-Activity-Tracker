@@ -30,7 +30,6 @@ const Reminders = () => {
     const [{ token }] = useContext(MyUserContext);
     const { headerStyle, onScroll } = useHideOnScroll();
     const route = useRoute();
-    // Expert mode: clientUser = { id, full_name, email, avatar, ... }
     const clientUser = route.params?.clientUser ?? null;
 
     const [reminders,    setReminders]    = useState([]);
@@ -43,7 +42,9 @@ const Reminders = () => {
     const [newDays,      setNewDays]      = useState([]);
     const [saving,       setSaving]       = useState(false);
 
-    useEffect(() => { loadReminders(); }, [clientUser]);
+    useEffect(() => {
+        loadReminders();
+    },[clientUser]);
 
     const onRefresh = useCallback(async () => {
         setRefreshing(true);
@@ -54,17 +55,13 @@ const Reminders = () => {
     const loadReminders = async () => {
         setLoading(true);
         try {
-            // Expert mode: lọc reminders của client cụ thể
-            const url = clientUser
-                ? `${endpoints['reminders']}?user_id=${clientUser.id}`
-                : endpoints['reminders'];
+            const url = clientUser ? `${endpoints['reminders']}?user_id=${clientUser.id}`: endpoints['reminders'];
             const res = await authApis(token).get(url);
             setReminders(res.data.results || res.data);
         } catch (ex) { console.error(ex); }
         finally { setLoading(false); }
     };
 
-    // Cập nhật ngay local, sau đó đồng bộ lên server (optimistic update)
     const toggleReminder = async (item) => {
         setReminders(prev => prev.map(r => r.id === item.id ? { ...r, active: !r.active } : r));
         try {
@@ -96,8 +93,8 @@ const Reminders = () => {
                 remind_time: newTime + ':00',
                 repeat_days: newDays.length ? newDays.join(',') : null,
             };
-            // Expert tạo nhắc nhở cho client
-            if (clientUser) payload.user_id = clientUser.id;
+            if (clientUser)
+                payload.user_id = clientUser.id;
 
             const res = await authApis(token).post(endpoints['reminders'], payload);
             setReminders(prev => [res.data, ...prev]);
@@ -131,7 +128,6 @@ const Reminders = () => {
                 <Text style={S.pageTitle}>Nhắc Nhở</Text>
                 <Text style={S.subTitle}>Duy trì lịch trình theo mục tiêu sức khỏe hàng ngày.</Text>
 
-                {/* Banner expert mode */}
                 {clientUser && (
                     <View style={{
                         flexDirection: 'row', alignItems: 'center',
@@ -158,7 +154,6 @@ const Reminders = () => {
                     {formVisible ? 'Đóng' : 'Nhắc Nhở Mới'}
                 </Button>
 
-                {/* --- Form tạo mới --- */}
                 {formVisible && (
                     <Card style={{ marginBottom: 16 }}>
                         <Card.Content>
@@ -232,7 +227,6 @@ const Reminders = () => {
                     </Card>
                 )}
 
-                {/* --- Danh sách --- */}
                 <Text style={S.sectionTitle}>Nhắc Nhở Đang Hoạt Động</Text>
 
                 {loading ? (

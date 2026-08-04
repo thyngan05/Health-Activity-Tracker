@@ -46,17 +46,14 @@ const WaterIntake = () => {
             const today = new Date().toISOString().split('T')[0];
             const api   = authApis(token);
 
-            // Kiểm tra đã có record hôm nay chưa
             const checkRes = await api.get(`${endpoints['daily_trackings']}?date=${today}`);
             const existing = checkRes.data.results?.[0] ?? checkRes.data?.[0];
 
             const water_ml = Math.round(currentWater * 1000);
 
             if (existing) {
-                // Đã có → PATCH cập nhật
                 await api.patch(endpoints['daily_tracking_detail'](existing.id), { water_ml });
             } else {
-                // Chưa có → POST tạo mới
                 await api.post(endpoints['daily_trackings'], { date: today, water_ml });
             }
 

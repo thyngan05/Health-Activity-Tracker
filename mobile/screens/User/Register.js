@@ -35,7 +35,11 @@ const Register = () => {
 
     const validate = () => {
         for (var i of userInfo)
-            if (!(i.field in user) || !user[i.field]) { setErr(`Vui lòng nhập ${i.label}!`); return false; }
+            if (!(i.field in user) || !user[i.field])
+            {
+                setErr(`Vui lòng nhập ${i.label}!`);
+                return false;
+            }
         if (user.password !== user.confirm) { setErr('Mật khẩu không khớp!'); return false; }
         return true;
     };

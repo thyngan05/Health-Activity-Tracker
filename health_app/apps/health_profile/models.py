@@ -33,11 +33,9 @@ class HealthProfile(BaseModel):
     daily_steps_goal    = models.IntegerField(default=10000)
     daily_water_goal_ml = models.IntegerField(default=2500)
     daily_calories_goal = models.IntegerField(default=500)
-    # Bệnh nền — lưu dạng chuỗi phân cách bằng dấu phẩy, VD: "Tiểu đường, Cao huyết áp"
     medical_conditions  = models.TextField(null=True, blank=True,
                                            help_text='VD: Tiểu đường, Cao huyết áp')
 
-    #thuoc tinh truy xuat
     @property
     def bmi(self):
         if self.height_cm and self.weight_kg and self.height_cm > 0:

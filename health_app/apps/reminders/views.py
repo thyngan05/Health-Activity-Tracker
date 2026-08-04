@@ -18,13 +18,11 @@ class ReminderViewSet(ExpertPlanMixin, PartialUpdateMixin,
         else:
             base = Reminder.objects.filter(user=user)
 
-        # partial_update / retrieve / destroy cần truy cập cả reminder đang tắt
         if self.action in ('partial_update', 'retrieve', 'destroy'):
             return base
 
         result = base.filter(active=True)
 
-        # Expert lọc theo client cụ thể: ?user_id=<id>
         user_id = self.request.query_params.get('user_id')
         if user_id and user.role == 'expert':
             result = result.filter(user_id=user_id)

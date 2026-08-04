@@ -1,16 +1,8 @@
-"""
-Gemini AI helper — gợi ý thực đơn dinh dưỡng.
-
-Dùng package: google-genai (API mới, thay thế google-generativeai đã deprecated)
-Free tier: 15 req/phút, 1.500 req/ngày — đủ cho app học tập.
-Lấy API key miễn phí tại https://aistudio.google.com
-"""
 import json
 
 from google import genai
 from django.conf import settings
 
-# ── Labels tiếng Việt ──────────────────────────────────────────────────────────
 
 GOAL_LABELS = {
     'lose':     'Giảm cân',
@@ -18,17 +10,14 @@ GOAL_LABELS = {
     'maintain': 'Duy trì cân nặng',
 }
 
-# ── Build prompt ───────────────────────────────────────────────────────────────
 
 def build_prompt(user, plan, day_of_week=None):
-    """Tạo prompt gửi Gemini dựa trên thông tin user + nutrition plan."""
     profile    = getattr(user, 'health_profile', None)
     goal_label = GOAL_LABELS.get(plan.goal, plan.goal)
     conditions = 'Không có'
     if profile and profile.medical_conditions and profile.medical_conditions.strip():
         conditions = profile.medical_conditions.strip()
 
-    # Thông tin cơ thể (chỉ thêm khi có)
     body_lines = []
     if profile:
         if profile.height_cm:
@@ -88,13 +77,11 @@ def build_prompt(user, plan, day_of_week=None):
     return prompt
 
 
-# ── Call Gemini ────────────────────────────────────────────────────────────────
 
 def call_gemini(prompt):
-    """Gọi Gemini API và trả về dict đã parse từ JSON."""
     client   = genai.Client(
         api_key      = settings.GEMINI_API_KEY,
-        http_options = {'api_version': 'v1'},   # dùng v1 thay v1beta để tránh quota 0
+        http_options = {'api_version': 'v1'},
     )
     response = client.models.generate_content(
         model="gemini-3.5-flash",
@@ -102,7 +89,6 @@ def call_gemini(prompt):
     )
     text = response.text.strip()
 
-    # Gemini đôi khi vẫn bọc trong ```json ... ``` dù đã dặn không làm vậy
     if text.startswith('```'):
         lines = text.splitlines()
         text  = '\n'.join(lines[1:-1]).strip()
@@ -110,7 +96,6 @@ def call_gemini(prompt):
     return json.loads(text)
 
 
-# ── Main function ──────────────────────────────────────────────────────────────
 
 def suggest_meal_plan(user, plan, day_of_week=None):
     """

@@ -12,14 +12,12 @@ import { authApis, endpoints } from '../../configs/Apis';
 import G from '../../styles/Styles';
 import S from './Style';
 
-/* ── Config ── */
 const PERIOD_OPTIONS = [
     { key: 'week',  label: 'Tuần',  icon: 'calendar-week',  color: '#1976D2', bg: '#E3F2FD' },
     { key: 'month', label: 'Tháng', icon: 'calendar-month', color: '#7B1FA2', bg: '#F3E5F5' },
     { key: 'year',  label: 'Năm',   icon: 'calendar',       color: '#E65100', bg: '#FFF3E0' },
 ];
 
-/* ── Helpers ── */
 const formatDate = (isoStr) => {
     if (!isoStr) return '';
     const d = new Date(isoStr + 'T00:00:00');
@@ -31,7 +29,6 @@ const mlToL = (ml) => {
     return ml >= 1000 ? `${(ml / 1000).toFixed(1)}L` : `${ml}ml`;
 };
 
-/* ─────────────────────────────────────────────── */
 const Statistics = () => {
     const navigation        = useNavigation();
     const route             = useRoute();
@@ -50,13 +47,14 @@ const Statistics = () => {
     const [newPeriod,   setNewPeriod]   = useState('week');
     const [creating,    setCreating]    = useState(false);
 
-    /* ── Load list ── */
     const load = useCallback(async () => {
         try {
             setLoading(true);
             const params = [];
-            if (connection) params.push(`connection_id=${connection.id}`);
-            if (filter !== 'all') params.push(`period_type=${filter}`);
+            if (connection)
+                params.push(`connection_id=${connection.id}`);
+            if (filter !== 'all')
+                params.push(`period_type=${filter}`);
             const url = endpoints['statistics'] + (params.length ? '?' + params.join('&') : '');
             const res = await authApis(token).get(url);
             setReports(res.data.results ?? res.data);
@@ -75,9 +73,9 @@ const Statistics = () => {
         await load();
     }, [load]);
 
-    /* ── Expand + lazy fetch detail ── */
     const onPress = async (item) => {
-        if (expanded === item.id) { setExpanded(null); return; }
+        if (expanded === item.id) {
+            setExpanded(null); return; }
         setExpanded(item.id);
         if (detailMap[item.id] === undefined) {
             try {
@@ -89,7 +87,6 @@ const Statistics = () => {
         }
     };
 
-    /* ── Create report ── */
     const createReport = async () => {
         setCreating(true);
         try {
@@ -107,7 +104,6 @@ const Statistics = () => {
         }
     };
 
-    /* ── Metric row component ── */
     const MetricBar = ({ icon, color, bg, label, display, value, max }) => {
         const pct = max ? Math.min((value / max) * 100, 100) : 0;
         return (
@@ -130,7 +126,6 @@ const Statistics = () => {
         );
     };
 
-    /* ── Render single report card ── */
     const renderCard = (item) => {
         const meta   = PERIOD_OPTIONS.find(p => p.key === item.period_type) || PERIOD_OPTIONS[0];
         const isOpen = expanded === item.id;
@@ -143,7 +138,6 @@ const Statistics = () => {
                 onPress={() => onPress(item)}
                 activeOpacity={0.85}
             >
-                {/* ── Card header ── */}
                 <View style={S.cardHeader}>
                     <View style={[S.periodBadge, { backgroundColor: meta.bg }]}>
                         <MaterialCommunityIcons name={meta.icon} size={13} color={meta.color} />
@@ -158,7 +152,6 @@ const Statistics = () => {
                     />
                 </View>
 
-                {/* ── Detail khi mở ── */}
                 {isOpen && (
                     <View style={S.detailWrap}>
                         {detail === undefined ? (
@@ -227,7 +220,6 @@ const Statistics = () => {
         );
     };
 
-    /* ── Full loading ── */
     if (loading) {
         return (
             <SafeAreaView style={[G.safeArea, { justifyContent: 'center', alignItems: 'center' }]}>
@@ -239,7 +231,6 @@ const Statistics = () => {
 
     return (
         <SafeAreaView style={G.safeArea}>
-            {/* ── Header ── */}
             <View style={S.header}>
                 <TouchableOpacity onPress={() => navigation.goBack()}>
                     <MaterialCommunityIcons name="chevron-left" size={30} color="#1A1A1A" />
@@ -262,7 +253,6 @@ const Statistics = () => {
                     />
                 }
             >
-                {/* ── Tạo báo cáo (chỉ hiện khi xem của chính mình) ── */}
                 {!connection && (
                     <Button
                         mode="contained"
@@ -315,7 +305,6 @@ const Statistics = () => {
                     </View>
                 )}
 
-                {/* ── Filter tabs ── */}
                 <View style={S.filterRow}>
                     {[
                         { key: 'all',   label: 'Tất Cả' },
@@ -335,7 +324,6 @@ const Statistics = () => {
                     ))}
                 </View>
 
-                {/* ── Danh sách báo cáo ── */}
                 {reports.length === 0 ? (
                     <View style={S.emptyState}>
                         <MaterialCommunityIcons name="chart-bar-stacked" size={64} color="#DDD" />

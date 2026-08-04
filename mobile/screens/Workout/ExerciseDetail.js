@@ -76,7 +76,7 @@ const ExerciseDetail = () => {
                     </View>
                 </View>
 
-                {/* Stats */}
+
                 <Card style={S.statsCard}>
                     <Card.Content style={S.statsRow}>
                         <View style={S.statItem}>
@@ -101,7 +101,7 @@ const ExerciseDetail = () => {
                     </Card.Content>
                 </Card>
 
-                {/* Nhóm cơ */}
+
                 {(exercise.primary_muscle || exercise.secondary_muscles?.length > 0) && (
                     <View style={S.section}>
                         <Text style={S.sectionTitle}>Nhóm Cơ</Text>
@@ -128,7 +128,7 @@ const ExerciseDetail = () => {
                     </View>
                 )}
 
-                {/* Hướng dẫn */}
+
                 {descText ? (
                     <View style={S.section}>
                         <Text style={S.sectionTitle}>Hướng Dẫn</Text>
@@ -136,7 +136,7 @@ const ExerciseDetail = () => {
                     </View>
                 ) : null}
 
-                {/* Video */}
+
                 {exercise.video_url ? (
                     <View style={[S.section, { paddingTop: 0 }]}>
                         <Button

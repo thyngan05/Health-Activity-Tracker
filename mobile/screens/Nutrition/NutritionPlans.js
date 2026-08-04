@@ -14,7 +14,6 @@ import G               from '../../styles/Styles';
 import { authApis, endpoints } from '../../configs/Apis';
 import { MyUserContext }        from '../../configs/Contexts';
 
-// ─── Constants ────────────────────────────────────────────────────────────────
 
 const GOAL_OPTIONS = [
     { value: 'lose',     label: 'Giảm cân',  icon: 'trending-down', color: '#E53935' },
@@ -30,7 +29,6 @@ const INIT_FORM = {
     end_date:       '',
 };
 
-// ─── Component ────────────────────────────────────────────────────────────────
 
 const NutritionPlans = () => {
     const navigation = useNavigation();
@@ -39,10 +37,8 @@ const NutritionPlans = () => {
     const [{ token, user }] = useContext(MyUserContext);
     const isExpert = user?.role === 'expert';
 
-    // Expert navigate từ Dashboard với client đã chọn sẵn
     const preselectedClient = route.params?.preselectedClient ?? null;
 
-    // ── Plans list ──────────────────────────────────────────────────────────
     const [plans,     setPlans]     = useState([]);
     const [loading,   setLoading]   = useState(false);
     const [refreshing, setRefreshing] = useState(false);
@@ -102,15 +98,15 @@ const NutritionPlans = () => {
         );
     }, [token]);
 
-    // ── Create plan modal ────────────────────────────────────────────────────
     const [modalVisible, setModalVisible] = useState(false);
     const [creating,     setCreating]     = useState(false);
     const [form,         setForm]         = useState(INIT_FORM);
 
-    // Expert: connected clients
     const [clients,           setClients]           = useState([]);
-    const [targetConn,        setTargetConn]        = useState(null); // full connection obj
+    const [targetConn,        setTargetConn]        = useState(null);
     const [clientPickerVisible, setClientPickerVisible] = useState(false);
+
+
 
     useEffect(() => {
         if (!isExpert || !token) return;
@@ -123,7 +119,6 @@ const NutritionPlans = () => {
         })();
     }, [isExpert, token]);
 
-    // Auto pre-select client khi navigate từ ExpertDashboard
     useEffect(() => {
         if (preselectedClient) {
             setTargetConn(preselectedClient);
@@ -145,7 +140,6 @@ const NutritionPlans = () => {
             };
             if (form.start_date) payload.start_date = form.start_date;
             if (form.end_date)   payload.end_date   = form.end_date;
-            // expert creating for a client
             if (isExpert && targetConn) payload.user_id = targetConn.user.id;
 
             await authApis(token).post(endpoints['nutrition_plans'], payload);
@@ -160,7 +154,6 @@ const NutritionPlans = () => {
         }
     };
 
-    // ── Render helpers ───────────────────────────────────────────────────────
 
     const renderPlanCard = ({ item }) => {
         const goalMeta = GOAL_OPTIONS.find(g => g.value === item.goal) ?? GOAL_OPTIONS[2];
@@ -171,7 +164,6 @@ const NutritionPlans = () => {
             >
                 <Card style={{ marginBottom: 12 }}>
                     <Card.Content>
-                        {/* Plan name + delete */}
                         <View style={[G.rowBetween, { marginBottom: 6 }]}>
                             <Text style={{ fontSize: 16, fontWeight: 'bold', flex: 1 }} numberOfLines={1}>
                                 {item.plan_name}
@@ -184,7 +176,6 @@ const NutritionPlans = () => {
                             </TouchableOpacity>
                         </View>
 
-                        {/* Goal + calories */}
                         <View style={G.rowCenter}>
                             <MaterialCommunityIcons name={goalMeta.icon} size={14} color="#666" />
                             <Text style={{ color: '#666', fontSize: 13, marginLeft: 4 }}>
@@ -192,7 +183,6 @@ const NutritionPlans = () => {
                             </Text>
                         </View>
 
-                        {/* Date range */}
                         {(item.start_date || item.end_date) && (
                             <Text style={{ color: '#AAA', fontSize: 12, marginTop: 4 }}>
                                 {item.start_date || '?'} → {item.end_date || '?'}
@@ -204,7 +194,6 @@ const NutritionPlans = () => {
         );
     };
 
-    // ── Main render ──────────────────────────────────────────────────────────
 
     return (
         <SafeScreen>
@@ -258,7 +247,6 @@ const NutritionPlans = () => {
                 }
             />
 
-            {/* FAB */}
             <FAB
                 icon="plus"
                 color="#FFF"
@@ -266,7 +254,6 @@ const NutritionPlans = () => {
                 onPress={() => setModalVisible(true)}
             />
 
-            {/* ── Create Plan Modal ── */}
             <Modal
                 visible={modalVisible}
                 transparent
@@ -279,7 +266,6 @@ const NutritionPlans = () => {
                         borderTopLeftRadius: 20, borderTopRightRadius: 20,
                         padding: 20, maxHeight: '88%',
                     }}>
-                        {/* Header */}
                         <View style={[G.rowBetween, { marginBottom: 16 }]}>
                             <Text style={{ fontSize: 20, fontWeight: 'bold' }}>Tạo kế hoạch mới</Text>
                             <TouchableOpacity onPress={() => { setModalVisible(false); resetForm(); }}>
@@ -288,7 +274,6 @@ const NutritionPlans = () => {
                         </View>
 
                         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                            {/* Plan name */}
                             <TextInput
                                 label="Tên kế hoạch *"
                                 value={form.plan_name}
@@ -298,7 +283,6 @@ const NutritionPlans = () => {
                                 outlineStyle={G.textInputOutline}
                             />
 
-                            {/* Goal selector */}
                             <Text style={{ fontSize: 14, fontWeight: '600', marginBottom: 8 }}>Mục tiêu</Text>
                             <View style={[G.row, { marginBottom: 14 }]}>
                                 {GOAL_OPTIONS.map((opt, idx) => (
@@ -329,7 +313,6 @@ const NutritionPlans = () => {
                                 ))}
                             </View>
 
-                            {/* Calories */}
                             <TextInput
                                 label="Calo mục tiêu / ngày"
                                 value={form.total_calories}
@@ -341,7 +324,6 @@ const NutritionPlans = () => {
                                 right={<TextInput.Affix text="kcal" />}
                             />
 
-                            {/* Date range */}
                             <View style={[G.row, { marginBottom: 14 }]}>
                                 <TextInput
                                     label="Ngày bắt đầu"
@@ -363,7 +345,6 @@ const NutritionPlans = () => {
                                 />
                             </View>
 
-                            {/* Expert: target user picker */}
                             {isExpert && (
                                 <>
                                     <Divider style={{ marginBottom: 14 }} />
@@ -405,7 +386,6 @@ const NutritionPlans = () => {
                 </View>
             </Modal>
 
-            {/* ── Client Picker (Expert only) ── */}
             {isExpert && (
                 <Modal
                     visible={clientPickerVisible}
@@ -426,7 +406,6 @@ const NutritionPlans = () => {
                                 </TouchableOpacity>
                             </View>
                             <ScrollView>
-                                {/* Myself */}
                                 <ClientOption
                                     label="Bản thân"
                                     sub={user?.email || ''}

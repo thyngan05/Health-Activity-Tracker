@@ -13,7 +13,6 @@ const Header = ({ headerStyle }) => {
   const [unreadCount,   setUnreadCount]   = useState(0);
   const [{ userAvatar, token }, dispatch] = useContext(MyUserContext);
 
-  /* Load số thông báo chưa đọc */
   useEffect(() => {
     if (!token) return;
     const fetchUnread = async () => {

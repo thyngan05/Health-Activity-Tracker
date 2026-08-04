@@ -40,7 +40,8 @@ const Home = () => {
         setSteps(record.steps ?? 0);
         setCaloriesBurned(record.calories_burned ?? 0);
         setWaterConsumed((record.water_ml ?? 0) / 1000);
-      } else {
+      }
+      else {
         setSteps(0);
         setCaloriesBurned(0);
         setWaterConsumed(0);

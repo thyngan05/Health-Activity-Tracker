@@ -99,7 +99,6 @@ class WorkoutPlanViewSet(ExpertPlanMixin, SoftDeleteMixin, PartialUpdateMixin,
     @action(methods=['patch', 'delete'], url_path='exercises/(?P<pe_id>\d+)', detail=True)
     def manage_exercise(self, request, pk=None, pe_id=None):
         plan = self.get_object()
-        # Giữ lại plan=plan để bảo mật, đảm bảo chỉ xóa bài tập trong plan này
         pe = generics.get_object_or_404(PlanExercise, pk=pe_id, plan=plan, active=True)
 
         if request.method == 'DELETE':
@@ -107,7 +106,6 @@ class WorkoutPlanViewSet(ExpertPlanMixin, SoftDeleteMixin, PartialUpdateMixin,
             pe.save()
             return Response(status=status.HTTP_204_NO_CONTENT)
 
-        # Nếu là PATCH thì phải xử lý ở đây
         s = serializers.PlanExerciseSerializer(pe, data=request.data, partial=True)
         s.is_valid(raise_exception=True)
         s.save()

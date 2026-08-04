@@ -17,7 +17,6 @@ import useHideOnScroll from '../../hooks/useHideOnScroll';
 import G from '../../styles/Styles';
 import { WorkoutListStyles as S } from './Style';
 
-// ─── Constants ────────────────────────────────────────────────
 const GOAL_OPTIONS = [
     { value: 'lose',     label: 'Giảm cân', icon: 'trending-down' },
     { value: 'gain',     label: 'Tăng cơ',  icon: 'trending-up'   },
@@ -34,7 +33,6 @@ const STATUS_CFG = {
 
 const INIT_FORM = { plan_name: '', goal: 'lose', frequency_per_week: '3' };
 
-// ─── PlanCard ─────────────────────────────────────────────────
 const PlanCard = ({ item, onPress, onDelete }) => {
     const [menuVisible, setMenuVisible] = useState(false);
     const cfg = STATUS_CFG[item.status] || STATUS_CFG.draft;
@@ -101,7 +99,6 @@ const PlanCard = ({ item, onPress, onDelete }) => {
     );
 };
 
-// ─── SummaryHeader ────────────────────────────────────────────
 const SummaryHeader = ({ plans }) => {
     if (!plans.length) return null;
     return (
@@ -124,7 +121,6 @@ const SummaryHeader = ({ plans }) => {
     );
 };
 
-// ─── WorkoutList ──────────────────────────────────────────────
 const WorkoutList = () => {
     const navigation = useNavigation();
     const route      = useRoute();
@@ -144,13 +140,13 @@ const WorkoutList = () => {
     const [creating,     setCreating]     = useState(false);
     const [form,         setForm]         = useState(INIT_FORM);
 
-    // ── Load ──────────────────────────────────────────────────
     const loadPlans = useCallback(async (pageNum = 1) => {
         if (!token) return;
         try {
             setLoading(true);
             let url = `${endpoints['workout_plans']}?page=${pageNum}`;
-            if (preselectedClient) url += `&connection_id=${preselectedClient.id}`;
+            if (preselectedClient)
+                url += `&connection_id=${preselectedClient.id}`;
             const res     = await authApis(token).get(url);
             const results = res.data.results ?? res.data;
             setPlans(prev => pageNum === 1 ? results : [...prev, ...results]);
@@ -167,9 +163,15 @@ const WorkoutList = () => {
         loadPlans(1);
     }, [loadPlans]));
 
-    useEffect(() => { if (page > 1) loadPlans(page); }, [page, loadPlans]);
+    useEffect(() => {
+        if (page > 1)
+            loadPlans(page);
+    }, [page, loadPlans]);
 
-    const loadMore = () => { if (hasMore && !loading) setPage(p => p + 1); };
+    const loadMore = () => {
+        if (hasMore && !loading)
+            setPage(p => p + 1);
+    };
 
     const onRefresh = useCallback(async () => {
         setRefreshing(true);
@@ -178,7 +180,6 @@ const WorkoutList = () => {
         setRefreshing(false);
     }, [loadPlans]);
 
-    // ── Xóa plan ──────────────────────────────────────────────
     const deletePlan = useCallback((id, name) => {
         Alert.alert(
             'Xóa kế hoạch',
@@ -201,7 +202,6 @@ const WorkoutList = () => {
         );
     }, [token]);
 
-    // ── Tạo plan ──────────────────────────────────────────────
     const resetForm = () => setForm(INIT_FORM);
 
     const createPlan = async () => {
@@ -215,7 +215,8 @@ const WorkoutList = () => {
                 goal:               form.goal,
                 frequency_per_week: freq,
             };
-            if (clientUser) body.user_id = clientUser.id;
+            if (clientUser)
+                body.user_id = clientUser.id;
             await authApis(token).post(endpoints['workout_plans'], body);
             setModalVisible(false);
             resetForm();
@@ -228,7 +229,6 @@ const WorkoutList = () => {
         }
     };
 
-    // ─── Render ───────────────────────────────────────────────
     return (
         <SafeScreen>
             <Header headerStyle={headerStyle} />
@@ -291,7 +291,6 @@ const WorkoutList = () => {
                 onPress={() => setModalVisible(true)}
             />
 
-            {/* ── Modal tạo kế hoạch ── */}
             <Modal
                 visible={modalVisible}
                 transparent

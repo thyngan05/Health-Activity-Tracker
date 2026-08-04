@@ -13,7 +13,6 @@ import SafeScreen from '../../components/SafeScreen';
 import G from '../../styles/Styles';
 import { WorkoutDetailStyles as S } from './Style';
 
-// ─── Constants ────────────────────────────────────────────────
 const DAYS    = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const DAY_VN  = { Mon: 'T2', Tue: 'T3', Wed: 'T4', Thu: 'T5', Fri: 'T6', Sat: 'T7', Sun: 'CN' };
 
@@ -30,7 +29,6 @@ const fmtDate = (raw) => {
     catch { return raw; }
 };
 
-// ─── WorkoutDetail ────────────────────────────────────────────
 const WorkoutDetail = ({ route, navigation }) => {
     const { planId } = route.params;
     const [userState] = useContext(MyUserContext);
@@ -42,14 +40,12 @@ const WorkoutDetail = ({ route, navigation }) => {
     const [sessions, setSessions]       = useState([]);
     const [sessLoading, setSessLoading] = useState(false);
 
-    // Modal ghi buổi tập (tạo mới)
     const [showModal, setShowModal]     = useState(false);
     const [saving, setSaving]           = useState(false);
     const [duration, setDuration]       = useState('');
     const [calories, setCalories]       = useState('');
     const [sessionNote, setSessionNote] = useState('');
 
-    // Modal xem/sửa buổi tập (chi tiết)
     const [selectedSess,   setSelectedSess]   = useState(null);
     const [showSessDetail, setShowSessDetail] = useState(false);
     const [editDur,        setEditDur]        = useState('');
@@ -57,7 +53,6 @@ const WorkoutDetail = ({ route, navigation }) => {
     const [editNote,       setEditNote]       = useState('');
     const [savingSess,     setSavingSess]     = useState(false);
 
-    // ── Load ──────────────────────────────────────────────────
     useFocusEffect(
         useCallback(() => { loadPlan(); loadSessions(); }, [planId])
     );
@@ -80,7 +75,6 @@ const WorkoutDetail = ({ route, navigation }) => {
         finally { setSessLoading(false); }
     };
 
-    // ── Xóa bài tập ──────────────────────────────────────────
     const deleteExercise = (peId, name) => {
         Alert.alert('Xóa bài tập', `Xóa "${name}" khỏi kế hoạch?`, [
             { text: 'Hủy', style: 'cancel' },
@@ -95,21 +89,27 @@ const WorkoutDetail = ({ route, navigation }) => {
                             ...prev,
                             plan_exercises: prev.plan_exercises.filter(e => e.id !== peId),
                         }));
-                    } catch { Alert.alert('Lỗi', 'Không xóa được!'); }
+                    } catch { Alert.alert('Lỗi', 'Không xóa được bài tập!'); }
                 },
             },
         ]);
     };
 
-    // ── Đổi trạng thái ───────────────────────────────────────
+    const openSessDetail = (s) => {
+        setSelectedSess(s);
+        setEditDur(String(s.duration_min));
+        setEditCal(String(s.calories_burned));
+        setEditNote(s.note || '');
+        setShowSessDetail(true);
+    };
+
     const changeStatus = async (newStatus) => {
         try {
             await authApis(userState.token).patch(endpoints['workout_plan_detail'](planId), { status: newStatus });
             setPlan(prev => ({ ...prev, status: newStatus }));
-        } catch { Alert.alert('Lỗi', 'Không cập nhật được trạng thái!'); }
+        } catch { Alert.alert('Lỗi', 'Không cập nhật được trạng thái buổi tập!'); }
     };
 
-    // ── Ghi buổi tập ─────────────────────────────────────────
     const openModal = () => {
         const suggestDur = filtered.reduce((sum, pe) => sum + (pe.duration_min || 0), 0);
         const suggestCal = Math.round(
@@ -138,15 +138,6 @@ const WorkoutDetail = ({ route, navigation }) => {
             loadSessions();
         } catch { Alert.alert('Lỗi', 'Không thể ghi buổi tập!'); }
         finally { setSaving(false); }
-    };
-
-    // ── Xem/sửa buổi tập ─────────────────────────────────────
-    const openSessDetail = (s) => {
-        setSelectedSess(s);
-        setEditDur(String(s.duration_min));
-        setEditCal(String(s.calories_burned));
-        setEditNote(s.note || '');
-        setShowSessDetail(true);
     };
 
     const saveSessDetail = async () => {
@@ -188,7 +179,6 @@ const WorkoutDetail = ({ route, navigation }) => {
         ]);
     };
 
-    // ── Loading ───────────────────────────────────────────────
     if (loading && !plan) {
         return <SafeScreen><ActivityIndicator style={{ marginTop: 60 }} size="large" /></SafeScreen>;
     }
@@ -198,7 +188,6 @@ const WorkoutDetail = ({ route, navigation }) => {
     const exercises   = plan?.plan_exercises || [];
     const filtered    = exercises.filter(e => e.day_of_week === selectedDay);
 
-    // Đếm bài tập theo từng ngày cho badge
     const countByDay = DAYS.reduce((acc, d) => {
         acc[d] = exercises.filter(e => e.day_of_week === d).length;
         return acc;
@@ -208,7 +197,6 @@ const WorkoutDetail = ({ route, navigation }) => {
         <SafeScreen>
             <ScrollView contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
 
-                {/* ── Gradient header ── */}
                 <LinearGradient
                     colors={['#006B3C', '#1B5E20']}
                     style={S.header}
@@ -248,7 +236,6 @@ const WorkoutDetail = ({ route, navigation }) => {
                     )}
                 </LinearGradient>
 
-                {/* ── Action buttons ── */}
                 <View style={S.actionBar}>
                     {status === 'draft' && (
                         <Button
@@ -295,7 +282,6 @@ const WorkoutDetail = ({ route, navigation }) => {
                     )}
                 </View>
 
-                {/* ── Chọn ngày ── */}
                 <View style={S.dayRow}>
                     {DAYS.map(day => {
                         const active = selectedDay === day;
@@ -317,7 +303,6 @@ const WorkoutDetail = ({ route, navigation }) => {
                     })}
                 </View>
 
-                {/* ── Danh sách bài tập ── */}
                 <View style={S.section}>
                     <View style={[G.rowBetween, { marginBottom: 12 }]}>
                         <Text style={S.sectionTitle}>
@@ -345,7 +330,6 @@ const WorkoutDetail = ({ route, navigation }) => {
                                 activeOpacity={0.85}
                                 onPress={() => item.exercise?.id && navigation.navigate('ExerciseDetail', { exerciseId: item.exercise.id })}
                             >
-                                {/* Số thứ tự */}
                                 <View style={S.exerciseNum}>
                                     <Text style={S.exerciseNumText}>{idx + 1}</Text>
                                 </View>
@@ -394,7 +378,6 @@ const WorkoutDetail = ({ route, navigation }) => {
 
                 <Divider style={{ marginVertical: 8 }} />
 
-                {/* ── Lịch sử buổi tập ── */}
                 <View style={S.section}>
                     <Text style={[S.sectionTitle, { marginBottom: 14 }]}>
                         Lịch sử buổi tập
@@ -446,7 +429,6 @@ const WorkoutDetail = ({ route, navigation }) => {
                 </View>
             </ScrollView>
 
-            {/* ── Modal ghi buổi tập ── */}
             <Portal>
                 <Modal
                     visible={showModal}
@@ -516,7 +498,6 @@ const WorkoutDetail = ({ route, navigation }) => {
                 </Modal>
             </Portal>
 
-            {/* ── Modal xem/sửa buổi tập ── */}
             <Portal>
                 <Modal
                     visible={showSessDetail}

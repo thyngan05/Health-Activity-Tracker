@@ -17,6 +17,8 @@ schema_view = get_schema_view(
     permission_classes=(permissions.AllowAny,),
 )
 
+
+
 urlpatterns = [
     path('admin/', my_admin_site.urls),
     path('o/', include('oauth2_provider.urls', namespace='oauth2_provider')),
