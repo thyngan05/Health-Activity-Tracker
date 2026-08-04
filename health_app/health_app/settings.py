@@ -7,8 +7,7 @@ SECRET_KEY = 'django-insecure-change-me'
 
 DEBUG = True
 
-
-ALLOWED_HOSTS = ['192.168.100.201', '127.0.0.1', '192.168.1.7']
+ALLOWED_HOSTS = ['192.168.100.201', '127.0.0.1']
 
 
 
@@ -89,8 +88,8 @@ DATABASES = {
         },
     }
 }
-CLIENT_ID = 'Hl6qe44NLpX4dNLU7dXfsQnWuOlrXbpMMg5OEXoI'
-CLIENT_SECRET ='u5ibJhUChK3NSLij4Nmm4sGgnGcTlZhJbQ8NerqG2KOuio0FtZl9XjAebHwZ3cvHrD12ZBz0LrVHYL6cFwu4V6cy7JuIx3qo8OV2b7yDMdEsnDlWua1opgITAO8vBKAq'
+CLIENT_ID = 'p3Ufo4VJPCmrQSHp2a9X3WDuEUz1Tezfjue7ucoQ'
+CLIENT_SECRET ='RKoHBOhRyvegQaeEOJuA1CV2LLWeTbWQwBpVcHExqVo1EAFzJ5NgnMnsn5HzU9fvxJMoMCwdiUVLDPnngaOMVKz1b6hRxpX3YlZU0gAu4ZgLDy8KWFmuAdYZaXnJ0L0f'
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
